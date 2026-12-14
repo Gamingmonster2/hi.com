@@ -1,0 +1,10 @@
+﻿{
+  "name": "hi-queue",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Simple queue number web app (Arabic-first, bilingual)",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  }
+}

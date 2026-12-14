@@ -1,0 +1,1272 @@
+﻿/* hi.com.ly app.js - bilingual queue MVP */
+(() => {
+  'use strict';
+
+  // ---------------- i18n ----------------
+  const I18N = {
+    ar: {
+      'hero.eyebrow': 'نظام دور بسيط للأماكن الحقيقية',
+      'hero.title1': 'اعرف دورك',
+      'hero.title2': 'بدون ما تسأل.',
+      'hero.lead': 'امسح الكود أو اكتب الرقم، وتابع دورك من هاتفك حتى لو كنت خارج المكان. لا حساب. لا تطبيق. لا تعقيد.',
+      'join.kicker': 'للزبون',
+      'join.title': 'ادخل بكود المكان',
+      'join.sub': 'أدخل الكود الذي أعطاك إياه المكان لمتابعة الدور أو أخذ رقم.',
+      'join.label': 'كود المكان',
+      'join.button': 'دخول',
+      'join.recent': 'أماكن زرتها مؤخراً',
+      'create.kicker': 'للمكان / العيادة / المحل',
+      'create.title': 'أنشئ صفحة دور لمكانك',
+      'create.sub': 'صفحة واحدة برقم وكود وQR. جاهزة خلال ثوانٍ.',
+      'create.label': 'اسم المكان',
+      'create.typeLabel': 'نوع المكان (للمظهر المناسب)',
+      'create.hint': 'يظهر الاسم في صفحة الزبائن. يتم حفظه على هذا الجهاز أيضاً.',
+      'create.button': 'إنشاء صفحة الدور',
+      'type.clinic': 'عيادة / صحة',
+      'type.barber': 'حلاق / صالون',
+      'type.restaurant': 'مطعم / كافيه / طلبات',
+      'type.government': 'جهة خدمة / حكومي',
+      'type.other': 'أخرى',
+      'how.eyebrow': 'كيف يعمل',
+      'how.title': 'ثلاث خطوات. لا أكثر.',
+      'how.1.title': 'المكان ينشئ صفحة',
+      'how.1.text': 'يسجّل اسم المكان ويحصل على كود ورمز QR يطبعه على المكتب.',
+      'how.2.title': 'الزبون يأخذ رقم',
+      'how.2.text': 'يمسح الكود أو يكتبه. يحصل على دور ويتابع من هاتفه.',
+      'how.3.title': 'يصل إشعار عند دوره',
+      'how.3.text': 'حتى لو كان في السيارة أو خارج المكان — يعرف متى جاء دوره.',
+      'nav.back': 'الرئيسية',
+      'place.eyebrow': 'صفحة الدور',
+      'place.codeLabel': 'كود المكان',
+      'place.live': 'مباشر',
+      'place.offline': 'إعادة الاتصال…',
+      'place.copyLink': 'نسخ الرابط',
+      'place.saveName': 'حفظ',
+      'display.kicker': 'للزبون',
+      'display.title': 'تابع دورك',
+      'display.modeCustomer': 'زبون',
+      'display.modeScreen': 'شاشة',
+      'display.nowServing': 'الرقم الحالي',
+      'display.nowHint': 'لم يبدأ النداء بعد',
+      'display.nowHintActive': 'يتم النداء الآن على هذا الرقم',
+      'display.takeNumber': 'خذ رقم دور',
+      'display.takeNote': 'اضغط مرة واحدة للحصول على رقمك.',
+      'display.yourNumber': 'رقمك',
+      'display.waiting': 'بانتظار دورك',
+      'display.near': 'اقترب دورك',
+      'display.yourTurn': 'حان دورك الآن',
+      'display.passed': 'تم تجاوز هذا الرقم',
+      'display.enableNotify': 'فعّل التنبيه عندما يقترب دورك',
+      'display.notifyEnabled': 'التنبيه مفعّل',
+      'display.notifyNote': 'اترك الصفحة مفتوحة على هاتفك. سننبّهك عندما يقترب دورك حتى لو كنت خارج المكان.',
+      'display.lastIssued': 'آخر رقم',
+      'display.waitingCount': 'بالانتظار',
+      'staff.kicker': 'للموظف / صاحب المكان',
+      'staff.title': 'لوحة التحكم',
+      'staff.locked': 'مقفلة',
+      'staff.unlocked': 'مفتوحة',
+      'staff.lockText': 'أدخل رمز PIN للتحكم في الأرقام (يظهر عند إنشاء الصفحة).',
+      'staff.unlock': 'فتح',
+      'staff.current': 'الرقم الحالي',
+      'staff.nextLabel': 'التالي',
+      'staff.next': 'نداء الرقم التالي',
+      'staff.repeat': 'إعادة النداء',
+      'staff.prev': 'رجوع رقم',
+      'staff.reset': 'تصفير طابور اليوم',
+      'staff.note': 'اضغط "التالي" عندما يجهز الدور التالي. يعمل من الهاتف أو الكمبيوتر.',
+      'staff.deviceTitle': 'ربط جهاز الموظف (بدون طباعة)',
+      'staff.deviceText': 'افتح هذا الرابط على هاتف/كمبيوتر الموظف ليتم ربط لوحة التحكم تلقائياً. لا تشاركه مع الزبائن.',
+      'staff.copyDeviceLink': 'نسخ رابط الموظف',
+      'staff.deviceQrNote': 'امسح هذا الكود من جهاز الموظف لفتح لوحة التحكم مباشرة.',
+      'share.eyebrow': 'مشاركة المكان',
+      'share.title': 'رمز QR جاهز للطباعة',
+      'share.text': 'اطبع الكود وضعه على المكتب أو المدخل. الزبون يمسحه أو يكتب الكود يدوياً — لا يحتاج كاميرا.',
+      'share.linkLabel': 'رابط المكان',
+      'share.copy': 'نسخ',
+      'share.codeLabel': 'الكود اليدوي',
+      'share.downloadQr': 'تحميل QR',
+      'tools.kicker': 'أدوات',
+      'tools.title': 'إدارة الجلسة على هذا الجهاز',
+      'tools.sub': 'يتم حفظ اسم المكان ورمز الموظف محلياً في متصفحك فقط لتسهيل العودة.',
+      'tools.resetLocal.title': 'مسح بيانات هذا الجهاز',
+      'tools.resetLocal.text': 'يمسح الاسم المحفوظ ورمز الموظف والأماكن الأخيرة من هذا المتصفح.',
+      'tools.resetLocal.btn': 'مسح البيانات المحلية',
+      'tools.newPlace.title': 'إنشاء مكان جديد',
+      'tools.newPlace.text': 'أنشئ صفحة دور جديدة لمكان آخر بكود مختلف.',
+      'tools.newPlace.btn': 'مكان جديد',
+      'qrgen.eyebrow': 'أداة مجانية',
+      'qrgen.title': 'مولّد رمز QR',
+      'qrgen.sub': 'أنشئ رمز QR لأي رابط أو كود مكان. يعمل داخل الموقع ومجاناً.',
+      'qrgen.label': 'الرابط أو النص',
+      'qrgen.generate': 'إنشاء QR',
+      'qrgen.usePlace': 'استخدم رابط المكان الحالي',
+      'footer.tag': 'نظام دور بسيط وواضح.',
+      'footer.qr': 'مولّد QR',
+      'footer.clear': 'مسح البيانات المحلية',
+      'footer.note': 'نسخة أولية للتجربة. لا يتم حفظ بيانات الزبائن بشكل دائم.',
+      'err.nameRequired': 'اكتب اسم المكان أولاً.',
+      'err.codeRequired': 'أدخل كود المكان.',
+      'err.notFound': 'لم نجد هذا المكان. تأكد من الكود.',
+      'err.generic': 'حدث خطأ. حاول مرة أخرى.',
+      'err.pin': 'رمز PIN غير صحيح.',
+      'err.create': 'تعذر إنشاء الصفحة. حاول مرة أخرى.',
+      'msg.created': 'تم إنشاء صفحة المكان.',
+      'msg.copied': 'تم نسخ الرابط.',
+      'msg.copiedCode': 'تم نسخ الكود.',
+      'msg.ticket': 'تم أخذ رقمك بنجاح.',
+      'msg.reset': 'تم تصفير الطابور.',
+      'msg.cleared': 'تم مسح البيانات المحلية من هذا الجهاز.',
+      'msg.notifyOn': 'سيتم تنبيهك عندما يقترب دورك.',
+      'msg.notifyBlocked': 'اسمح بالإشعارات من المتصفح لتفعيل التنبيه.',
+      'msg.notifyUnsupported': 'المتصفح لا يدعم الإشعارات. اترك الصفحة مفتوحة وسننبّهك داخلها.',
+      'msg.staffUnlocked': 'تم فتح لوحة التحكم.',
+      'msg.nameSaved': 'تم حفظ الاسم.',
+      'status.ahead.one': 'أمامك شخص واحد.',
+      'status.ahead.two': 'أمامك شخصان.',
+      'status.ahead.many': 'أمامك {n} أشخاص.',
+      'status.ahead.other': 'أمامك {n} شخص.',
+      'status.turn': 'دورك الآن. توجه للمكان.',
+      'status.passed': 'تم تجاوز هذا الرقم.',
+      'status.waiting': 'بانتظار دورك.',
+      'notify.title': 'اقترب دورك',
+      'notify.body': 'دورك رقم {n} في {place}. الرقم الحالي {current}.',
+      'notify.turnTitle': 'حان دورك الآن',
+      'notify.turnBody': 'رقم {n} في {place}. توجه الآن.',
+      'confirm.reset': 'هل تريد تصفير طابور اليوم؟ سيتم حذف الأرقام الحالية.',
+      'confirm.clearLocal': 'هل تريد مسح البيانات المحلية من هذا المتصفح؟',
+      'place.defaultName': 'مكان بدون اسم',
+      'place.notSet': '—'
+    },
+    en: {
+      'hero.eyebrow': 'A simple queue system for real places',
+      'hero.title1': 'Know your turn',
+      'hero.title2': 'without asking.',
+      'hero.lead': 'Scan a code or type it, then follow your turn from your phone — even if you wait outside. No account. No app. No fuss.',
+      'join.kicker': 'For customers',
+      'join.title': 'Enter the place code',
+      'join.sub': 'Type the code the place gave you to follow the queue or take a number.',
+      'join.label': 'Place code',
+      'join.button': 'Enter',
+      'join.recent': 'Recently visited',
+      'create.kicker': 'For a clinic / shop / service',
+      'create.title': 'Create a queue page for your place',
+      'create.sub': 'One page with a number, code, and QR. Ready in seconds.',
+      'create.label': 'Place name',
+      'create.typeLabel': 'Place type (for a suitable look)',
+      'create.hint': 'Shown on the customer page. It is also saved on this device.',
+      'create.button': 'Create queue page',
+      'type.clinic': 'Clinic / health',
+      'type.barber': 'Barber / salon',
+      'type.restaurant': 'Restaurant / cafe / pickup',
+      'type.government': 'Service office / government',
+      'type.other': 'Other',
+      'how.eyebrow': 'How it works',
+      'how.title': 'Three steps. Nothing more.',
+      'how.1.title': 'The place creates a page',
+      'how.1.text': 'Add the place name and get a code and QR to print at the desk.',
+      'how.2.title': 'The customer takes a number',
+      'how.2.text': 'They scan or type the code, get a number, and follow it from their phone.',
+      'how.3.title': 'They get notified at their turn',
+      'how.3.text': 'Even if they are in the car or outside — they know when it is their turn.',
+      'nav.back': 'Home',
+      'place.eyebrow': 'Queue page',
+      'place.codeLabel': 'Place code',
+      'place.live': 'Live',
+      'place.offline': 'Reconnecting…',
+      'place.copyLink': 'Copy link',
+      'place.saveName': 'Save',
+      'display.kicker': 'For customers',
+      'display.title': 'Follow your turn',
+      'display.modeCustomer': 'Customer',
+      'display.modeScreen': 'Screen',
+      'display.nowServing': 'Now serving',
+      'display.nowHint': 'Calling has not started yet',
+      'display.nowHintActive': 'This number is being called now',
+      'display.takeNumber': 'Take a number',
+      'display.takeNote': 'Tap once to get your number.',
+      'display.yourNumber': 'Your number',
+      'display.waiting': 'Waiting for your turn',
+      'display.near': 'Your turn is near',
+      'display.yourTurn': 'It is your turn now',
+      'display.passed': 'This number has passed',
+      'display.enableNotify': 'Notify me when my turn is near',
+      'display.notifyEnabled': 'Notifications enabled',
+      'display.notifyNote': 'Keep this page open on your phone. We will alert you when your turn is near, even if you wait outside.',
+      'display.lastIssued': 'Last number',
+      'display.waitingCount': 'Waiting',
+      'staff.kicker': 'For staff / owner',
+      'staff.title': 'Control panel',
+      'staff.locked': 'Locked',
+      'staff.unlocked': 'Unlocked',
+      'staff.lockText': 'Enter the PIN to control the queue (shown when the page was created).',
+      'staff.unlock': 'Unlock',
+      'staff.current': 'Current number',
+      'staff.nextLabel': 'Next',
+      'staff.next': 'Call next number',
+      'staff.repeat': 'Call again',
+      'staff.prev': 'Previous number',
+      'staff.reset': 'Reset today\'s queue',
+      'staff.note': 'Press “Next” when the next person is ready. Works from phone or computer.',
+      'staff.deviceTitle': 'Link a staff device (no printing)',
+      'staff.deviceText': 'Open this link on the staff phone/computer to connect the control panel automatically. Do not share it with customers.',
+      'staff.copyDeviceLink': 'Copy staff link',
+      'staff.deviceQrNote': 'Scan this code from the staff device to open the control panel directly.',
+      'share.eyebrow': 'Share this place',
+      'share.title': 'A QR code ready to print',
+      'share.text': 'Print it and place it at the desk or entrance. Customers can scan it or type the code manually — no camera needed.',
+      'share.linkLabel': 'Place link',
+      'share.copy': 'Copy',
+      'share.codeLabel': 'Manual code',
+      'share.downloadQr': 'Download QR',
+      'tools.kicker': 'Tools',
+      'tools.title': 'Manage this device session',
+      'tools.sub': 'The place name and staff key are saved locally in your browser only, to make it easy to return.',
+      'tools.resetLocal.title': 'Clear this device data',
+      'tools.resetLocal.text': 'Removes the saved name, staff key, and recent places from this browser.',
+      'tools.resetLocal.btn': 'Clear local data',
+      'tools.newPlace.title': 'Create a new place',
+      'tools.newPlace.text': 'Create a new queue page for another place with a different code.',
+      'tools.newPlace.btn': 'New place',
+      'qrgen.eyebrow': 'Free tool',
+      'qrgen.title': 'QR code generator',
+      'qrgen.sub': 'Create a QR code for any link or place code. Free and built into the site.',
+      'qrgen.label': 'Link or text',
+      'qrgen.generate': 'Generate QR',
+      'qrgen.usePlace': 'Use current place link',
+      'footer.tag': 'A simple, clear queue system.',
+      'footer.qr': 'QR generator',
+      'footer.clear': 'Clear local data',
+      'footer.note': 'Early test version. Customer data is not stored permanently.',
+      'err.nameRequired': 'Please enter the place name first.',
+      'err.codeRequired': 'Enter the place code.',
+      'err.notFound': 'We could not find this place. Check the code.',
+      'err.generic': 'Something went wrong. Please try again.',
+      'err.pin': 'Incorrect PIN.',
+      'err.create': 'Could not create the page. Please try again.',
+      'msg.created': 'The place page was created.',
+      'msg.copied': 'Link copied.',
+      'msg.copiedCode': 'Code copied.',
+      'msg.ticket': 'Your number is ready.',
+      'msg.reset': 'The queue was reset.',
+      'msg.cleared': 'Local data was cleared from this device.',
+      'msg.notifyOn': 'You will be notified when your turn is near.',
+      'msg.notifyBlocked': 'Allow browser notifications to enable alerts.',
+      'msg.notifyUnsupported': 'This browser does not support notifications. Keep the page open and we will alert you inside it.',
+      'msg.staffUnlocked': 'Control panel unlocked.',
+      'msg.nameSaved': 'Name saved.',
+      'status.ahead.one': 'One person ahead of you.',
+      'status.ahead.two': 'Two people ahead of you.',
+      'status.ahead.many': '{n} people ahead of you.',
+      'status.ahead.other': '{n} people ahead of you.',
+      'status.turn': 'It is your turn now. Please head to the desk.',
+      'status.passed': 'This number has passed.',
+      'status.waiting': 'Waiting for your turn.',
+      'notify.title': 'Your turn is near',
+      'notify.body': 'Your number {n} at {place}. Now serving {current}.',
+      'notify.turnTitle': 'It is your turn now',
+      'notify.turnBody': 'Number {n} at {place}. Please go now.',
+      'confirm.reset': 'Reset today\'s queue? Current numbers will be cleared.',
+      'confirm.clearLocal': 'Clear local data from this browser?',
+      'place.defaultName': 'Unnamed place',
+      'place.notSet': '—'
+    }
+  };
+
+  const $ = (s, ctx=document) => ctx.querySelector(s);
+  const $$ = (s, ctx=document) => Array.from(ctx.querySelectorAll(s));
+
+  const state = {
+    lang: localStorage.getItem('hi_lang') || 'ar',
+    route: { name: 'home', code: null },
+    place: null,           // public place data
+    staffToken: null,      // for current place
+    myTicket: null,        // number for current place
+    eventSource: null,
+    pollTimer: null,
+    notifiedNear: false,
+    notifiedTurn: false,
+    audioReady: false,
+  };
+
+  function t(key, vars) {
+    const dict = I18N[state.lang] || I18N.ar;
+    let str = dict[key] ?? (I18N.en[key] ?? key);
+    if (vars) {
+      for (const [k, v] of Object.entries(vars)) str = str.replaceAll(`{${k}}`, String(v));
+    }
+    return str;
+  }
+
+  function applyLang(lang) {
+    state.lang = lang === 'en' ? 'en' : 'ar';
+    localStorage.setItem('hi_lang', state.lang);
+    const html = document.documentElement;
+    html.lang = state.lang;
+    html.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+    html.dataset.lang = state.lang;
+    document.title = state.lang === 'ar'
+      ? 'hi.com.ly — نظام دور وانتظار بسيط | Queue & Turn'
+      : 'hi.com.ly — Simple Queue & Turn System';
+    const metaDesc = $('meta[name="description"]');
+    if (metaDesc) metaDesc.content = state.lang === 'ar'
+      ? 'نظام بسيط لإدارة أرقام الدور والانتظار للعيادات والمحلات والخدمات. امسح الكود واعرف دورك بدون ما تسأل.'
+      : 'A simple queue number system for clinics, shops, and services. Scan the code and know your turn without asking.';
+    $$('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+    // placeholders
+    const placeName = $('#placeName');
+    if (placeName) placeName.placeholder = state.lang === 'ar' ? 'مثال: عيادة الابتسامة' : 'Example: Smile Clinic';
+    const joinCode = $('#joinCode');
+    if (joinCode) joinCode.placeholder = '23';
+    const qrInput = $('#qrInput');
+    if (qrInput) qrInput.placeholder = 'https://hi.com.ly/23';
+    const langLabel = $('#langToggleLabel');
+    if (langLabel) langLabel.textContent = state.lang === 'ar' ? 'English' : 'العربية';
+    // refresh dynamic bits
+    renderPlace();
+    renderRecent();
+    updateTicketUI();
+  }
+  // ---------------- utilities ----------------
+  function toast(msg) {
+    const wrap = $('#toastWrap');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => { el.remove(); }, 3400);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function fmtNum(n) {
+    if (state.lang === 'ar') {
+      try { return new Intl.NumberFormat('ar-LY').format(n); } catch { return String(n); }
+    }
+    return String(n);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch {}
+    ta.remove(); return ok;
+  }
+
+  function placeUrl(code) {
+    const base = window.location.origin;
+    return `${base}/p/${encodeURIComponent(code)}`;
+  }
+
+  function localKey(code) { return `hi_place_${code}`; }
+  function loadLocalPlace(code) {
+    try { return JSON.parse(localStorage.getItem(localKey(code)) || 'null'); } catch { return null; }
+  }
+  function saveLocalPlace(code, patch) {
+    const prev = loadLocalPlace(code) || {};
+    const next = { ...prev, ...patch, code, savedAt: Date.now() };
+    localStorage.setItem(localKey(code), JSON.stringify(next));
+    return next;
+  }
+  function getRecentPlaces() {
+    const items = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('hi_place_')) {
+        try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && v.code) items.push(v); } catch {}
+      }
+    }
+    return items.sort((a,b) => (b.savedAt||0) - (a.savedAt||0)).slice(0, 6);
+  }
+
+  // ---------------- API ----------------
+  async function api(path, opts={}) {
+    const res = await fetch(path, {
+      headers: { 'Content-Type': 'application/json', ...(opts.headers||{}) },
+      ...opts,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || 'error');
+      err.status = res.status;
+      err.data = data;
+      throw err;
+    }
+    return data;
+  }
+
+  // ---------------- routing ----------------
+  function parseRoute() {
+    // Support both /p/123 and #/p/123 (QR uses path)
+    const path = (location.pathname || '/').replace(/\/+$/, '') || '/';
+    const pathParts = path.split('/').filter(Boolean);
+
+    const h = (location.hash || '#/').replace(/^#/, '');
+    const [hashPath, hashQuery = ''] = h.split('?');
+    const parts = hashPath.split('/').filter(Boolean);
+    const hashParams = new URLSearchParams(hashQuery);
+    const staffToken = hashParams.get('staff') || '';
+
+    if (pathParts[0] === 'p' && pathParts[1]) return { name: 'place', code: decodeURIComponent(pathParts[1]), staffToken };
+    if (pathParts[0] === 'qr') return { name: 'qr' };
+
+    if (parts.length === 0) return { name: 'home' };
+    if (parts[0] === 'p' && parts[1]) return { name: 'place', code: decodeURIComponent(parts[1]), staffToken };
+    if (parts[0] === 'qr') return { name: 'qr' };
+    if (parts[0] === 'create') return { name: 'home', focusCreate: true };
+    return { name: 'home' };
+  }
+
+  function navigate(target) {
+    // target like '#/p/23' or '#/'
+    if (target.startsWith('#')) {
+      if (location.pathname !== '/' && !location.pathname.endsWith('/index.html')) {
+        location.href = '/' + target;
+        return;
+      }
+      location.hash = target;
+      return;
+    }
+    location.href = target;
+  }
+
+  function showView(name) {
+    $$('.view').forEach(v => v.classList.toggle('active', v.dataset.view === name));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function handleRoute() {
+    const route = parseRoute();
+    state.route = route;
+    disconnectLive();
+    if (route.name === 'place' && route.code) {
+      showView('place');
+      await loadPlace(route.code);
+    } else if (route.name === 'qr') {
+      showView('qr');
+      renderQrGenerator();
+    } else {
+      showView('home');
+      renderRecent();
+      if (route.focusCreate) $('#placeName')?.focus();
+    }
+  }
+
+  // ---------------- place ----------------
+  async function loadPlace(code) {
+    code = String(code).trim();
+    if (!code) return navigate('#/');
+    state.place = null;
+    state.notifiedNear = false;
+    state.notifiedTurn = false;
+    // load local
+    const local = loadLocalPlace(code) || {};
+    state.staffToken = local.staffToken || null;
+    state.myTicket = Number(local.myTicket) || null;
+
+    // If opened via a staff link/QR, store token locally and clean URL.
+    if (state.route && state.route.staffToken) {
+      state.staffToken = state.route.staffToken;
+      saveLocalPlace(code, { staffToken: state.staffToken, savedAt: Date.now() });
+      // remove token from URL to avoid accidental sharing
+      try { history.replaceState(null, '', `#/p/${encodeURIComponent(code)}`); } catch {}
+      state.route.staffToken = '';
+    }
+
+    setLiveStatus('connecting');
+    try {
+      const data = await api(`/api/places/${encodeURIComponent(code)}`);
+      state.place = data;
+      rememberPlace(data);
+      renderPlace();
+      connectLive(code);
+      // try auto-unlock if token exists
+      if (state.staffToken) {
+        $('#staffControls').hidden = false;
+        $('#staffLock').hidden = true;
+        $('#staffLockBtn').textContent = t('staff.unlocked');
+        updateStaffLink();
+      } else {
+        $('#staffControls').hidden = true;
+        $('#staffLock').hidden = false;
+        $('#staffLockBtn').textContent = t('staff.locked');
+      }
+      // restore view mode
+      const mode = local.mode || 'customer';
+      setMode(mode);
+    } catch (e) {
+      state.place = null;
+      renderPlaceNotFound(code);
+    }
+  }
+
+  function rememberPlace(p) {
+    const prev = loadLocalPlace(p.code) || {};
+    saveLocalPlace(p.code, { name: p.name, type: p.type || prev.type || 'other', code: p.code, savedAt: Date.now(), staffToken: prev.staffToken, myTicket: prev.myTicket, mode: prev.mode });
+  }
+
+  function renderPlaceNotFound(code) {
+    $('#placeNameDisplay').textContent = t('err.notFound');
+    $('#placeCodeBadge').textContent = code;
+    $('#currentNumber').textContent = '—';
+    $('#nowHint').textContent = t('err.notFound');
+    $('#statLast').textContent = '—';
+    $('#statWaiting').textContent = '—';
+    $('#shareLinkInput').value = placeUrl(code);
+    $('#shareCodeBig').textContent = code;
+    $('#qrCaption').textContent = `hi.com.ly/${code}`;
+    renderQrInto($('#qrCanvas'), placeUrl(code));
+    setLiveStatus('error');
+  }
+
+  function applyPlaceTheme(type) {
+    const root = document.documentElement;
+    const tval = ['clinic','barber','restaurant','government','other'].includes(type) ? type : 'other';
+    root.dataset.placeType = tval;
+  }
+
+  function staffLinkForPlace(p) {
+    const token = state.staffToken || '';
+    const base = `${window.location.origin}/#/p/${encodeURIComponent(p.code)}`;
+    // Put token in hash query so it is not sent to server logs.
+    return token ? `${base}?staff=${encodeURIComponent(token)}` : `${window.location.origin}/p/${encodeURIComponent(p.code)}`;
+  }
+
+  function updateStaffLink() {
+    const p = state.place;
+    if (!p) return;
+    const input = $('#staffLinkInput');
+    if (input) input.value = state.staffToken ? staffLinkForPlace(p) : placeUrl(p.code);
+    if (state.staffToken) {
+      renderQrInto($('#staffQrCanvas'), staffLinkForPlace(p));
+    } else {
+      const box = $('#staffQrCanvas');
+      if (box) box.innerHTML = '';
+    }
+  }
+
+  function renderPlace() {
+    const p = state.place;
+    if (!p) return;
+    applyPlaceTheme(p.type);
+    $('#placeNameDisplay').textContent = p.name || t('place.defaultName');
+    $('#placeCodeBadge').textContent = p.code;
+    $('#currentNumber').textContent = fmtNum(p.current || 0);
+    $('#nowHint').textContent = (p.current && p.current > 0) ? t('display.nowHintActive') : t('display.nowHint');
+    $('#statLast').textContent = fmtNum(p.lastIssued || 0);
+    $('#statWaiting').textContent = fmtNum(Math.max(0, (p.lastIssued||0) - (p.current||0)));
+    $('#staffCurrentNumber').textContent = fmtNum(p.current || 0);
+    $('#staffNextNumber').textContent = fmtNum((p.current || 0) + 1);
+    $('#shareLinkInput').value = placeUrl(p.code);
+    $('#shareCodeBig').textContent = p.code;
+    $('#qrCaption').textContent = `hi.com.ly/${p.code}`;
+    $('#placeNameInput').value = p.name || '';
+    renderQrInto($('#qrCanvas'), placeUrl(p.code));
+    updateTicketUI();
+    updateStaffLink();
+    // keep local name in sync
+    saveLocalPlace(p.code, { name: p.name, type: p.type || 'other', code: p.code });
+  }
+
+  function setLiveStatus(status) {
+    const badge = $('#liveBadge');
+    badge.classList.remove('is-live', 'is-error');
+    const label = badge.querySelector('[data-i18n="place.live"]');
+    if (status === 'live') {
+      badge.classList.add('is-live');
+      label.textContent = t('place.live');
+    } else if (status === 'error') {
+      badge.classList.add('is-error');
+      label.textContent = t('place.offline');
+    } else {
+      label.textContent = t('place.offline');
+    }
+  }
+
+  function connectLive(code) {
+    disconnectLive();
+    // SSE first
+    if ('EventSource' in window) {
+      try {
+        const es = new EventSource(`/api/places/${encodeURIComponent(code)}/events`);
+        state.eventSource = es;
+        es.onmessage = (e) => {
+          try {
+            const data = JSON.parse(e.data);
+            if (data && data.code) {
+              state.place = data;
+              renderPlace();
+              setLiveStatus('live');
+            }
+          } catch {}
+        };
+        es.onerror = () => {
+          setLiveStatus('error');
+          // browser will retry; we also keep a slow poll fallback
+        };
+        es.onopen = () => setLiveStatus('live');
+      } catch {
+        startPolling(code);
+      }
+    } else {
+      startPolling(code);
+    }
+    // light polling fallback regardless (in case SSE blocked)
+    startPolling(code, 8000);
+  }
+
+  function startPolling(code, interval=5000) {
+    stopPolling();
+    state.pollTimer = setInterval(async () => {
+      if (!state.place || state.place.code !== code) return;
+      try {
+        const data = await api(`/api/places/${encodeURIComponent(code)}`);
+        state.place = data;
+        renderPlace();
+        if (!state.eventSource || state.eventSource.readyState === 2) setLiveStatus('live');
+      } catch {}
+    }, interval);
+  }
+  function stopPolling() { if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; } }
+  function disconnectLive() {
+    if (state.eventSource) { try { state.eventSource.close(); } catch {} state.eventSource = null; }
+    stopPolling();
+  }
+  // ---------------- ticket / notifications ----------------
+  function updateTicketUI() {
+    const p = state.place;
+    const ticketBox = $('#myTicket');
+    const actionBox = $('#customerAction');
+    if (!p) return;
+
+    const my = Number(state.myTicket) || 0;
+    if (!my || my <= 0) {
+      ticketBox.hidden = true;
+      actionBox.hidden = false;
+      return;
+    }
+    ticketBox.hidden = false;
+    actionBox.hidden = true;
+    $('#myTicketNumber').textContent = fmtNum(my);
+
+    const current = Number(p.current || 0);
+    const diff = my - current; // how many ahead (including current being served?)
+    const pill = $('#myTicketPill');
+    const detail = $('#myTicketDetail');
+    pill.className = 'status-pill';
+
+    if (current === my) {
+      pill.classList.add('ready');
+      pill.textContent = t('display.yourTurn');
+      detail.textContent = t('status.turn');
+      notifyTurn(p, my);
+    } else if (current > my) {
+      pill.classList.add('passed');
+      pill.textContent = t('display.passed');
+      detail.textContent = t('status.passed');
+    } else {
+      const ahead = my - current - 1; // people before me, excluding current
+      if (ahead <= 0) {
+        pill.classList.add('near');
+        pill.textContent = t('display.near');
+        detail.textContent = t('status.ahead.one');
+        notifyNear(p, my);
+      } else if (ahead === 1) {
+        pill.classList.add('waiting');
+        pill.textContent = t('display.waiting');
+        detail.textContent = t('status.ahead.two');
+      } else if (ahead === 2) {
+        pill.classList.add('waiting');
+        pill.textContent = t('display.waiting');
+        detail.textContent = t('status.ahead.many', { n: fmtNum(ahead) });
+      } else {
+        pill.classList.add('waiting');
+        pill.textContent = t('display.waiting');
+        // Arabic has some plural nuance; keep simple/general
+        const key = (state.lang === 'ar' && ahead >= 3 && ahead <= 10) ? 'status.ahead.many' : 'status.ahead.other';
+        detail.textContent = t(key, { n: fmtNum(ahead) });
+      }
+      // also notify when 2 ahead? keep to 1 ahead / turn.
+      if (ahead <= 1) notifyNear(p, my);
+    }
+
+    syncNotifyButton();
+  }
+
+  function syncNotifyButton() {
+    const btn = $('#enableNotifyBtn');
+    const label = $('#enableNotifyLabel');
+    if (!btn) return;
+    const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    if (perm === 'granted') {
+      label.textContent = t('display.notifyEnabled');
+      btn.disabled = false;
+    } else {
+      label.textContent = t('display.enableNotify');
+      btn.disabled = false;
+    }
+  }
+
+  async function enableNotifications() {
+    if (!('Notification' in window)) {
+      toast(t('msg.notifyUnsupported'));
+      return;
+    }
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        toast(t('msg.notifyOn'));
+        syncNotifyButton();
+        // show a small confirmation notification
+        try {
+          const p = state.place;
+          const n = new Notification('hi.com.ly', {
+            body: state.lang === 'ar' ? 'تم تفعيل التنبيه.' : 'Notifications enabled.',
+            silent: true,
+          });
+          setTimeout(() => n.close(), 2500);
+        } catch {}
+      } else {
+        toast(t('msg.notifyBlocked'));
+      }
+    } catch {
+      toast(t('msg.notifyUnsupported'));
+    }
+  }
+
+  function playBeep() {
+    // Simple beep via Web Audio (no external file dependency needed)
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = 660;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.5);
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      o.stop(ctx.currentTime + 0.55);
+      setTimeout(() => { ctx.close().catch(()=>{}); }, 800);
+    } catch {}
+  }
+
+  function vibrate(pattern) {
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch {}
+  }
+
+  function notifyNear(p, my) {
+    if (state.notifiedNear) return;
+    state.notifiedNear = true;
+    playBeep();
+    vibrate([120, 60, 120]);
+    flashTitle(t('notify.title'));
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        const n = new Notification(t('notify.title'), {
+          body: t('notify.body', { n: fmtNum(my), place: p.name || p.code, current: fmtNum(p.current||0) }),
+          tag: `hi-${p.code}-near`,
+          renotify: true,
+        });
+        n.onclick = () => { window.focus(); n.close(); };
+      } catch {}
+    }
+    toast(t('notify.body', { n: fmtNum(my), place: p.name || p.code, current: fmtNum(p.current||0) }));
+  }
+
+  function notifyTurn(p, my) {
+    if (state.notifiedTurn) return;
+    state.notifiedTurn = true;
+    playBeep();
+    setTimeout(playBeep, 350);
+    vibrate([180, 70, 180, 70, 220]);
+    flashTitle(t('notify.turnTitle'));
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        const n = new Notification(t('notify.turnTitle'), {
+          body: t('notify.turnBody', { n: fmtNum(my), place: p.name || p.code }),
+          tag: `hi-${p.code}-turn`,
+          renotify: true,
+        });
+        n.onclick = () => { window.focus(); n.close(); };
+      } catch {}
+    }
+    toast(t('notify.turnBody', { n: fmtNum(my), place: p.name || p.code }));
+  }
+
+  let titleTimer = null;
+  let originalTitle = '';
+  function flashTitle(msg) {
+    if (titleTimer) { clearInterval(titleTimer); titleTimer = null; document.title = originalTitle || document.title; }
+    originalTitle = document.title;
+    let on = false;
+    let count = 0;
+    titleTimer = setInterval(() => {
+      document.title = on ? originalTitle : msg;
+      on = !on;
+      count++;
+      if (count > 12) { clearInterval(titleTimer); titleTimer = null; document.title = originalTitle; }
+    }, 1000);
+    document.addEventListener('visibilitychange', function handler() {
+      if (!document.hidden) {
+        if (titleTimer) { clearInterval(titleTimer); titleTimer = null; }
+        document.title = originalTitle;
+        document.removeEventListener('visibilitychange', handler);
+      }
+    });
+  }
+  // ---------------- actions ----------------
+  async function createPlace() {
+    const name = ($('#placeName').value || '').trim();
+    const type = ($('#placeType').value || 'other').trim();
+    const err = $('#createError');
+    err.textContent = '';
+    if (!name) { err.textContent = t('err.nameRequired'); $('#placeName').focus(); return; }
+    const btn = $('#createBtn');
+    btn.disabled = true;
+    try {
+      const data = await api('/api/places', { method: 'POST', body: JSON.stringify({ name, type }) });
+      saveLocalPlace(data.code, {
+        code: data.code,
+        name: data.name,
+        staffToken: data.staffToken,
+        pin: data.pin,
+        createdAt: Date.now(),
+        savedAt: Date.now(),
+        owner: true,
+      });
+      // also store a generic local owner map
+      const owners = JSON.parse(localStorage.getItem('hi_owned') || '{}');
+      owners[data.code] = { pin: data.pin, staffToken: data.staffToken, name: data.name, createdAt: Date.now() };
+      localStorage.setItem('hi_owned', JSON.stringify(owners));
+      toast(t('msg.created') + (state.lang === 'ar' ? ` (PIN: ${data.pin})` : ` (PIN: ${data.pin})`));
+      $('#placeName').value = '';
+      navigate(`#/p/${encodeURIComponent(data.code)}`);
+      // show PIN prominently
+      setTimeout(() => {
+        showPinModal(data.pin, data.code);
+      }, 300);
+    } catch (e) {
+      err.textContent = t('err.create');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function showPinModal(pin, code) {
+    // Simple modal using toast-like overlay (minimal, no extra dependency)
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(26,31,28,.28);display:flex;align-items:center;justify-content:center;padding:20px;z-index:800;';
+    overlay.innerHTML = `
+      <div style="background:#f6f4ef;border:1px solid rgba(26,31,28,.14);max-width:520px;width:100%;padding:28px 24px;border-radius:4px;box-shadow:0 20px 60px rgba(26,31,28,.18);">
+        <p style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5f6762;margin:0 0 10px;">${state.lang==='ar'?'رمز الموظف (PIN)':'Staff PIN'}</p>
+        <p style="font-size:18px;line-height:1.7;color:#1a1f1c;margin:0 0 16px;">${state.lang==='ar'?'احفظ هذا الرمز. ستحتاجه للتحكم بالأرقام من جهاز آخر.':'Save this PIN. You will need it to control the queue from another device.'}</p>
+        <div style="font-family:DM Sans,monospace;font-size:48px;font-weight:700;letter-spacing:.08em;color:#1a1f1c;margin:0 0 10px;direction:ltr;text-align:center;">${escapeHtml(pin)}</div>
+        <p style="font-size:14px;color:#5f6762;margin:0 0 20px;text-align:center;direction:ltr;">${state.lang==='ar'?'كود المكان':'Place code'}: <strong>${escapeHtml(code)}</strong></p>
+        <button id="pinModalClose" style="width:100%;min-height:48px;background:#1a1f1c;color:#f6f4ef;border:0;font:inherit;font-weight:600;border-radius:2px;cursor:pointer;">${state.lang==='ar'?'حسناً':'OK'}</button>
+      </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('#pinModalClose').addEventListener('click', () => overlay.remove());
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+  }
+
+  async function joinByCode() {
+    const raw = ($('#joinCode').value || '').trim();
+    const err = $('#joinError');
+    err.textContent = '';
+    if (!raw) { err.textContent = t('err.codeRequired'); return; }
+    const code = raw.replace(/[^0-9A-Za-z_-]/g, '');
+    if (!code) { err.textContent = t('err.codeRequired'); return; }
+    navigate(`#/p/${encodeURIComponent(code)}`);
+  }
+
+  async function takeNumber() {
+    const p = state.place;
+    if (!p) return;
+    const btn = $('#takeNumberBtn');
+    btn.disabled = true;
+    try {
+      const data = await api(`/api/places/${encodeURIComponent(p.code)}/ticket`, { method: 'POST', body: '{}' });
+      state.myTicket = data.ticket;
+      saveLocalPlace(p.code, { myTicket: data.ticket, name: p.name, savedAt: Date.now() });
+      state.notifiedNear = false;
+      state.notifiedTurn = false;
+      if (data.place) { state.place = data.place; renderPlace(); }
+      updateTicketUI();
+      toast(t('msg.ticket'));
+    } catch (e) {
+      toast(t('err.generic'));
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function staffAction(action, body={}) {
+    const p = state.place;
+    if (!p) return;
+    const token = state.staffToken;
+    const pin = ($('#pinInput')?.value || '').trim();
+    const payload = { ...body, staffToken: token || undefined, pin: (!token && pin) ? pin : undefined };
+    try {
+      const data = await api(`/api/places/${encodeURIComponent(p.code)}/${action}`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      if (data && data.code) {
+        state.place = data;
+        renderPlace();
+      }
+      return data;
+    } catch (e) {
+      if (e.status === 403) {
+        $('#pinError').textContent = t('err.pin');
+        toast(t('err.pin'));
+      } else {
+        toast(t('err.generic'));
+      }
+      throw e;
+    }
+  }
+
+  async function unlockStaff() {
+    const p = state.place;
+    if (!p) return;
+    const pin = ($('#pinInput').value || '').trim();
+    $('#pinError').textContent = '';
+    if (!pin) { $('#pinError').textContent = t('err.pin'); return; }
+    const btn = $('#unlockBtn');
+    btn.disabled = true;
+    try {
+      const data = await api(`/api/places/${encodeURIComponent(p.code)}/verify`, {
+        method: 'POST',
+        body: JSON.stringify({ pin }),
+      });
+      state.staffToken = data.staffToken || null;
+      saveLocalPlace(p.code, { staffToken: state.staffToken, name: p.name, savedAt: Date.now() });
+      $('#staffControls').hidden = false;
+      $('#staffLock').hidden = true;
+      $('#staffLockBtn').textContent = t('staff.unlocked');
+      $('#pinError').textContent = '';
+      toast(t('msg.staffUnlocked'));
+      updateStaffLink();
+      renderPlace();
+    } catch (e) {
+      $('#pinError').textContent = t('err.pin');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function lockStaff() {
+    if (!state.place) return;
+    state.staffToken = null;
+    const local = loadLocalPlace(state.place.code) || {};
+    delete local.staffToken;
+    localStorage.setItem(localKey(state.place.code), JSON.stringify(local));
+    $('#staffControls').hidden = true;
+    $('#staffLock').hidden = false;
+    $('#staffLockBtn').textContent = t('staff.locked');
+    $('#pinInput').value = '';
+  }
+  // ---------------- UI helpers ----------------
+  function setMode(mode) {
+    const display = $('#view-place');
+    const isScreen = mode === 'screen';
+    display.classList.toggle('screen-mode', isScreen);
+    $$('.mode-btn').forEach(b => {
+      const active = b.dataset.mode === mode;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    if (state.place) saveLocalPlace(state.place.code, { mode });
+  }
+
+  function renderRecent() {
+    const wrap = $('#recentPlaces');
+    const list = $('#recentList');
+    const items = getRecentPlaces();
+    list.innerHTML = '';
+    if (!items.length) { wrap.hidden = true; return; }
+    wrap.hidden = false;
+    for (const item of items) {
+      const a = document.createElement('a');
+      a.className = 'recent-chip';
+      a.href = `#/p/${encodeURIComponent(item.code)}`;
+      a.innerHTML = `<span class="recent-chip-code">${escapeHtml(item.code)}</span><span>${escapeHtml(item.name || t('place.defaultName'))}</span>`;
+      list.appendChild(a);
+    }
+  }
+
+  function renderQrInto(container, text) {
+    if (!container) return;
+    container.innerHTML = '';
+    if (!text) return;
+    try {
+      if (typeof qrcode === 'function') {
+        // qrcode-generator lib
+        const typeNumber = 0; // auto
+        const errorCorrectionLevel = 'M';
+        const qr = qrcode(typeNumber, errorCorrectionLevel);
+        qr.addData(String(text));
+        qr.make();
+        // render as SVG for crisp print
+        const cellSize = 5;
+        const margin = 0;
+        const count = qr.getModuleCount();
+        const size = (count + margin * 2) * cellSize;
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">`;
+        svg += `<rect width="${size}" height="${size}" fill="#ffffff"/>`;
+        svg += `<path fill="#1a1f1c" d="`;
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              const x = (c + margin) * cellSize;
+              const y = (r + margin) * cellSize;
+              svg += `M${x},${y}h${cellSize}v${cellSize}h-${cellSize}z `;
+            }
+          }
+        }
+        svg += `"/></svg>`;
+        container.innerHTML = svg;
+        container._qrSvg = svg;
+        container._qrText = text;
+        return;
+      }
+    } catch (e) {
+      // fallback below
+    }
+    // Fallback: render with simple table if library missing
+    container.innerHTML = `<div style="padding:20px;font-size:13px;color:#5f6762;text-align:center">QR unavailable<br><small style="word-break:break-all">${escapeHtml(text)}</small></div>`;
+  }
+
+  function downloadQr(container, filenameBase) {
+    const svg = container && container._qrSvg;
+    if (!svg) { toast(t('err.generic')); return; }
+    const text = container._qrText || 'qr';
+    const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      const size = 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0,0,size,size);
+      // padding
+      const pad = 64;
+      ctx.drawImage(img, pad, pad, size - pad*2, size - pad*2);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((png) => {
+        if (!png) { toast(t('err.generic')); return; }
+        const a = document.createElement('a');
+        const dlUrl = URL.createObjectURL(png);
+        a.href = dlUrl;
+        a.download = `${filenameBase || 'qr'}.png`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
+      }, 'image/png');
+    };
+    img.onerror = () => {
+      // fallback: download svg directly
+      URL.revokeObjectURL(url);
+      const a = document.createElement('a');
+      const blob2 = new Blob([svg], { type: 'image/svg+xml' });
+      const u = URL.createObjectURL(blob2);
+      a.href = u; a.download = `${filenameBase||'qr'}.svg`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 1000);
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function renderQrGenerator() {
+    const input = $('#qrInput');
+    const val = (input.value || '').trim() || 'https://hi.com.ly';
+    renderQrInto($('#qrGenCanvas'), val);
+  }
+
+  function resetLocal() {
+    if (!confirm(t('confirm.clearLocal'))) return;
+    const toRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith('hi_') || k === 'hi_lang')) toRemove.push(k);
+    }
+    // keep language? clear it too as requested "local data" but better keep lang minimal; we'll clear all hi_ keys including lang
+    toRemove.forEach(k => localStorage.removeItem(k));
+    state.staffToken = null;
+    state.myTicket = null;
+    state.notifiedNear = false;
+    state.notifiedTurn = false;
+    // preserve current in-memory lang by re-saving
+    localStorage.setItem('hi_lang', state.lang);
+    toast(t('msg.cleared'));
+    renderRecent();
+    if (state.place) {
+      $('#staffControls').hidden = true;
+      $('#staffLock').hidden = false;
+      $('#staffLockBtn').textContent = t('staff.locked');
+      $('#myTicket').hidden = true;
+      $('#customerAction').hidden = false;
+    }
+  }
+  // ---------------- events ----------------
+  function bind() {
+    $('#langToggle').addEventListener('click', () => {
+      applyLang(state.lang === 'ar' ? 'en' : 'ar');
+    });
+
+    $('#joinForm').addEventListener('submit', (e) => { e.preventDefault(); joinByCode(); });
+    $('#createForm').addEventListener('submit', (e) => { e.preventDefault(); createPlace(); });
+
+    $('#takeNumberBtn').addEventListener('click', takeNumber);
+    $('#enableNotifyBtn').addEventListener('click', enableNotifications);
+
+    $('#unlockBtn').addEventListener('click', unlockStaff);
+    $('#pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); unlockStaff(); } });
+    $('#staffLockBtn').addEventListener('click', () => {
+      if (state.staffToken) { lockStaff(); } else { $('#pinInput').focus(); }
+    });
+
+    $('#nextBtn').addEventListener('click', () => staffAction('next').catch(()=>{}));
+    $('#prevBtn').addEventListener('click', () => staffAction('prev').catch(()=>{}));
+    $('#repeatBtn').addEventListener('click', () => {
+      if (!state.place) return;
+      // re-render and re-notify visually by forcing a small pulse
+      renderPlace();
+      toast(state.lang === 'ar' ? `الرقم الحالي: ${fmtNum(state.place.current||0)}` : `Now serving: ${fmtNum(state.place.current||0)}`);
+      // bump updatedAt locally in UI only; actual clients are already in sync
+      playBeep();
+    });
+    $('#resetBtn').addEventListener('click', async () => {
+      if (!confirm(t('confirm.reset'))) return;
+      try {
+        await staffAction('reset');
+        // reset local ticket for this place on this device too
+        if (state.place) {
+          state.myTicket = null;
+          state.notifiedNear = false;
+          state.notifiedTurn = false;
+          saveLocalPlace(state.place.code, { myTicket: null });
+          renderPlace();
+        }
+        toast(t('msg.reset'));
+      } catch {}
+    });
+
+    // copy/share
+    $('#copyPlaceLinkBtn').addEventListener('click', async () => {
+      if (!state.place) return;
+      await copyText(placeUrl(state.place.code));
+      toast(t('msg.copied'));
+    });
+    $('#copyLinkBtn2').addEventListener('click', async () => {
+      if (!state.place) return;
+      await copyText(placeUrl(state.place.code));
+      toast(t('msg.copied'));
+    });
+    $('#copyStaffLinkBtn').addEventListener('click', async () => {
+      if (!state.place || !state.staffToken) { toast(t('err.pin')); return; }
+      await copyText(staffLinkForPlace(state.place));
+      toast(t('msg.copied'));
+    });
+    $('#downloadQrBtn').addEventListener('click', () => {
+      if (!state.place) return;
+      downloadQr($('#qrCanvas'), `hi-${state.place.code}`);
+    });
+
+    // edit name locally (display-only for now)
+    $('#editNameBtn').addEventListener('click', () => {
+      const box = $('#placeNameEdit');
+      box.hidden = !box.hidden;
+      if (!box.hidden) $('#placeNameInput').focus();
+    });
+    $('#saveNameBtn').addEventListener('click', () => {
+      if (!state.place) return;
+      const name = ($('#placeNameInput').value || '').trim().slice(0, 60);
+      if (!name) return;
+      state.place.name = name;
+      saveLocalPlace(state.place.code, { name });
+      $('#placeNameEdit').hidden = true;
+      renderPlace();
+      toast(t('msg.nameSaved'));
+    });
+    $('#placeNameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#saveNameBtn').click(); } });
+
+    // mode switch
+    $$('.mode-btn').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
+
+    // local clear
+    $('#clearLocalBtn').addEventListener('click', resetLocal);
+    $('#footerClearBtn').addEventListener('click', resetLocal);
+
+    // QR generator
+    $('#genQrBtn').addEventListener('click', () => {
+      const val = ($('#qrInput').value || '').trim();
+      if (!val) return;
+      renderQrInto($('#qrGenCanvas'), val);
+    });
+    $('#qrInput').addEventListener('input', () => {
+      const val = ($('#qrInput').value || '').trim();
+      if (val) renderQrInto($('#qrGenCanvas'), val);
+    });
+    $('#genQrForPlaceBtn').addEventListener('click', () => {
+      if (state.place) {
+        $('#qrInput').value = placeUrl(state.place.code);
+        renderQrInto($('#qrGenCanvas'), placeUrl(state.place.code));
+      } else {
+        $('#qrInput').value = window.location.origin + '/p/23';
+        renderQrInto($('#qrGenCanvas'), $('#qrInput').value);
+      }
+    });
+    $('#downloadQrGenBtn').addEventListener('click', () => downloadQr($('#qrGenCanvas'), 'hi-qr'));
+
+    // nav back buttons
+    $('#backHome').addEventListener('click', () => navigate('#/'));
+    $('#backHome2').addEventListener('click', () => navigate('#/'));
+
+    window.addEventListener('hashchange', handleRoute);
+
+    // resume audio context on first gesture (for beep reliability)
+    const unlockAudio = () => {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) { const c = new Ctx(); c.resume().finally(()=>c.close().catch(()=>{})); }
+      } catch {}
+      document.removeEventListener('click', unlockAudio);
+      document.removeEventListener('touchstart', unlockAudio);
+    };
+    document.addEventListener('click', unlockAudio, { passive: true });
+    document.addEventListener('touchstart', unlockAudio, { passive: true });
+  }
+
+  // ---------------- init ----------------
+  function init() {
+    bind();
+    applyLang(state.lang);
+    // default QR generator content
+    $('#qrInput').value = 'https://hi.com.ly';
+    renderQrInto($('#qrGenCanvas'), 'https://hi.com.ly');
+    renderRecent();
+    handleRoute();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+})();
