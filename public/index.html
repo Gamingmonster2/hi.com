@@ -1,416 +1,509 @@
-﻿<!doctype html>
-<html lang="ar" dir="rtl" data-lang="ar">
+<!doctype html>
+<html lang="ar" dir="rtl" data-lang="ar" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>hi.com.ly — نظام دور وانتظار بسيط | Queue & Turn</title>
-  <meta name="description" content="نظام بسيط لإدارة أرقام الدور والانتظار للعيادات والمحلات والخدمات. امسح الكود واعرف دورك بدون ما تسأل. Simple queue number system for clinics and shops.">
-  <meta name="keywords" content="دور, انتظار, رقم, عيادة, حلاق, طابور, queue, waiting number, clinic queue, Libya">
-  <meta name="theme-color" content="#f6f4ef">
-  <meta name="color-scheme" content="light">
+  <title>hi.com.ly — نظام دور وانتظار بسيط</title>
+  <meta name="description" content="نظام بسيط لإدارة أرقام الدور والانتظار للعيادات والمحلات والخدمات. امسح الكود واعرف دورك بدون ما تسأل.">
+  <meta name="theme-color" content="#f0f2f5" id="metaThemeColor">
+  <meta name="color-scheme" content="light dark">
   <meta name="application-name" content="hi.com.ly">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="hi queue">
   <meta property="og:title" content="hi.com.ly — نظام دور وانتظار بسيط">
-  <meta property="og:description" content="امسح الكود واعرف دورك بدون ما تسأل. صفحة ويب بسيطة للعيادات والمحلات.">
+  <meta property="og:description" content="اعرف دورك بدون ما تسأل. صفحة ويب بسيطة للعيادات والمحلات والخدمات.">
   <meta property="og:type" content="website">
-  <meta property="og:locale" content="ar_LY">
-  <meta property="og:locale:alternate" content="en_US">
-  <meta name="twitter:card" content="summary">
   <meta name="robots" content="index,follow">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='18' width='64' height='64' fill='%231a1f1c'/%3E%3Ctext x='32' y='38' font-size='28' text-anchor='middle' fill='%23f6f4ef' font-family='Georgia,serif'%3Ehi%3C/text%3E%3C/svg%3E">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "hi.com.ly queue",
-    "url": "https://hi.com.ly/",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web",
-    "description": "Simple queue and waiting number system for clinics, barbers, and service places.",
-    "inLanguage": ["ar", "en"],
-    "offers": {"@type":"Offer","price":"0","priceCurrency":"USD"}
-  }
-  </script>
 </head>
 <body>
-  <div class="ambient" aria-hidden="true">
-    <span class="ambient-a"></span>
-    <span class="ambient-b"></span>
+  <!-- Splash -->
+  <div class="splash" id="splash" aria-hidden="false">
+    <div class="splash-inner">
+      <div class="splash-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="64" height="64" rx="20" fill="url(#sg)"/>
+          <circle cx="32" cy="32" r="16" stroke="#f4f7f5" stroke-width="2.5" opacity=".95"/>
+          <path d="M21 32h22" stroke="#f4f7f5" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
+          <text x="32" y="36.5" text-anchor="middle" font-family="Georgia,serif" font-size="19" fill="#f4f7f5">hi</text>
+          <defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2a8c6a"/><stop offset="100%" stop-color="#1a5c46"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="splash-brand">hi<span class="dot">.</span>com<span class="dot">.</span>ly</div>
+      <p class="splash-sub" data-i18n="splash.sub">نظام دور بسيط وواضح</p>
+      <div class="splash-bar" role="progressbar" aria-label="Loading"><span class="splash-bar-fill"></span></div>
+      <div class="splash-foot">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>
+        <span data-i18n="splash.foot">خصوصية بسيطة. بدون حساب. بدون سجل دائم.</span>
+      </div>
+    </div>
   </div>
 
-  <div class="app" id="app">
-    <header class="topbar">
-      <a class="brand" href="#/" data-route="home" aria-label="hi.com.ly home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M7 7h4v10H7zM13 7h4v10h-4z" opacity=".35"/>
-            <path d="M4 12h16"/><circle cx="12" cy="12" r="8"/>
+  <div class="app-shell" id="app">
+    <!-- Rail -->
+    <aside class="rail" aria-label="Main navigation">
+      <a class="rail-brand" href="#/" aria-label="hi.com.ly">
+        <span class="rail-brand-mark">
+          <svg viewBox="0 0 64 64" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="64" height="64" rx="20" fill="url(#rg)"/>
+            <circle cx="32" cy="32" r="16" stroke="#f4f7f5" stroke-width="2.5" opacity=".95"/>
+            <path d="M21 32h22" stroke="#f4f7f5" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
+            <text x="32" y="36.5" text-anchor="middle" font-family="Georgia,serif" font-size="19" fill="#f4f7f5">hi</text>
+            <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2a8c6a"/><stop offset="100%" stop-color="#1a5c46"/></linearGradient></defs>
           </svg>
         </span>
-        <span class="brand-name">hi<span class="brand-dot">.</span><span class="brand-tld">com.ly</span></span>
       </a>
-      <div class="topbar-actions">
-        <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language">
-          <span class="lang-toggle-label" id="langToggleLabel">English</span>
+
+      <nav class="rail-nav">
+        <button class="rail-btn active" data-nav="home" data-route="home" title="الرئيسية" aria-label="الرئيسية">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+          <span class="rail-label" data-i18n="nav.home">الرئيسية</span>
+        </button>
+        <button class="rail-btn" data-nav="place" id="railPlaceBtn" title="الدور" aria-label="الدور">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>
+          <span class="rail-label" data-i18n="nav.place">الدور</span>
+        </button>
+        <button class="rail-btn" data-nav="qr" data-route="qr" title="QR" aria-label="QR">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM17 17h4v4h-4zM14 20h1M20 14h1v2"/></svg>
+          <span class="rail-label">QR</span>
+        </button>
+      </nav>
+
+      <div class="rail-bottom">
+        <button class="rail-btn" id="themeToggle" title="المظهر" aria-label="Toggle theme">
+          <svg class="icon-sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2.5 12H5M19 12h2.5M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
+          <svg class="icon-moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 1 0 9.8 9.8Z"/></svg>
+          <span class="rail-label" data-i18n="nav.theme">المظهر</span>
+        </button>
+        <button class="rail-btn" id="langToggle" title="Language" aria-label="Switch language">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+          <span class="rail-label" id="langToggleLabel">English</span>
+        </button>
+        <button class="rail-btn" id="menuToggle" title="المزيد" aria-label="Menu" aria-haspopup="true" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+          <span class="rail-label" data-i18n="nav.more">المزيد</span>
         </button>
       </div>
-    </header>
+    </aside>
 
+    <!-- Side panel -->
+    <section class="side-panel">
+      <header class="side-header">
+        <div class="side-header-top">
+          <div class="side-title-wrap">
+            <p class="side-eyebrow">hi.com.ly</p>
+            <h1 class="side-title" data-i18n="side.title">الدور</h1>
+          </div>
+          <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+          </button>
+        </div>
+        <p class="side-sub" data-i18n="side.sub">اعرف دورك بدون ما تسأل.</p>
+
+        <div class="search-join">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input class="search-input" id="joinCode" inputmode="numeric" autocomplete="off" placeholder="أدخل كود المكان (مثال: 23)" maxlength="10" dir="ltr">
+          <button class="search-go" id="joinGoBtn" type="button" aria-label="Go">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </div>
+        <p class="field-error side-error" id="joinError" role="status" aria-live="polite"></p>
+
+        <div class="side-tabs">
+          <button class="side-tab active" data-filter="all" data-i18n="tabs.all">الكل</button>
+          <button class="side-tab" data-filter="recent" data-i18n="tabs.recent">الأخيرة</button>
+          <button class="side-tab" data-filter="owned" data-i18n="tabs.owned">أماكني</button>
+        </div>
+      </header>
+
+      <div class="side-list" id="recentList">
+        <!-- recent items injected by JS -->
+      </div>
+      <div class="side-empty" id="sideEmpty">
+        <div class="side-empty-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        </div>
+        <p class="side-empty-title" data-i18n="empty.title">لا توجد أماكن بعد</p>
+        <p class="side-empty-text" data-i18n="empty.text">أنشئ صفحة دور لمكانك أو أدخل كود مكان للمتابعة.</p>
+      </div>
+
+      <div class="side-footer">
+        <button class="btn btn-primary btn-full" id="openCreateBtn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-i18n="create.open">إنشاء صفحة دور</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main content -->
     <main class="main" id="main">
-      <!-- HOME -->
-      <section class="view active" id="view-home" data-view="home">
-        <div class="hero">
-          <p class="eyebrow" data-i18n="hero.eyebrow">نظام دور بسيط للأماكن الحقيقية</p>
-          <h1 class="hero-title">
-            <span class="hero-title-line" data-i18n="hero.title1">اعرف دورك</span>
-            <span class="hero-title-line serif" data-i18n="hero.title2">بدون ما تسأل.</span>
-          </h1>
-          <p class="hero-lead" data-i18n="hero.lead">امسح الكود أو اكتب الرقم، وتابع دورك من هاتفك حتى لو كنت خارج المكان. لا حساب. لا تطبيق. لا تعقيد.</p>
-        </div>
-
-        <div class="home-grid">
-          <div class="panel panel-primary">
-            <div class="panel-head">
-              <span class="panel-kicker" data-i18n="join.kicker">للزبون</span>
-              <h2 class="panel-title" data-i18n="join.title">ادخل بكود المكان</h2>
-              <p class="panel-sub" data-i18n="join.sub">أدخل الكود الذي أعطاك إياه المكان لمتابعة الدور أو أخذ رقم.</p>
-            </div>
-            <form class="join-form" id="joinForm" novalidate>
-              <label class="field-label" for="joinCode" data-i18n="join.label">كود المكان</label>
-              <div class="code-input-wrap">
-                <input class="code-input" id="joinCode" inputmode="numeric" autocomplete="off" placeholder="23" maxlength="8" dir="ltr" aria-describedby="joinError">
-                <button class="btn btn-primary" type="submit" id="joinBtn">
-                  <span data-i18n="join.button">دخول</span>
-                  <svg class="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-                </button>
-              </div>
-              <p class="field-error" id="joinError" role="status" aria-live="polite"></p>
-            </form>
-            <div class="recent-places" id="recentPlaces" hidden>
-              <p class="recent-label" data-i18n="join.recent">أماكن زرتها مؤخراً</p>
-              <div class="recent-list" id="recentList"></div>
-            </div>
-          </div>
-
-          <div class="panel panel-secondary">
-            <div class="panel-head">
-              <span class="panel-kicker" data-i18n="create.kicker">للمكان / العيادة / المحل</span>
-              <h2 class="panel-title" data-i18n="create.title">أنشئ صفحة دور لمكانك</h2>
-              <p class="panel-sub" data-i18n="create.sub">صفحة واحدة برقم وكود وQR. جاهزة خلال ثوانٍ.</p>
-            </div>
-            <form class="create-form" id="createForm" novalidate>
-              <label class="field-label" for="placeName" data-i18n="create.label">اسم المكان</label>
-              <input class="text-input" id="placeName" type="text" autocomplete="organization" placeholder="مثال: عيادة الابتسامة" maxlength="60">
-
-              <label class="field-label field-label-gap" for="placeType" data-i18n="create.typeLabel">نوع المكان (للمظهر المناسب)</label>
-              <div class="type-select-wrap">
-                <select class="text-input type-select" id="placeType">
-                  <option value="clinic" data-i18n="type.clinic">عيادة / صحة</option>
-                  <option value="barber" data-i18n="type.barber">حلاق / صالون</option>
-                  <option value="restaurant" data-i18n="type.restaurant">مطعم / كافيه / طلبات</option>
-                  <option value="government" data-i18n="type.government">جهة خدمة / حكومي</option>
-                  <option value="other" data-i18n="type.other">أخرى</option>
-                </select>
-              </div>
-
-              <p class="field-hint" data-i18n="create.hint">يظهر الاسم في صفحة الزبائن. يتم حفظه على هذا الجهاز أيضاً.</p>
-              <p class="field-error" id="createError" role="status" aria-live="polite"></p>
-              <button class="btn btn-dark btn-full" type="submit" id="createBtn">
-                <span data-i18n="create.button">إنشاء صفحة الدور</span>
-              </button>
-            </form>
-          </div>
-        </div>
-
-        <div class="how" aria-labelledby="howTitle">
-          <div class="section-head">
-            <p class="eyebrow" data-i18n="how.eyebrow">كيف يعمل</p>
-            <h2 class="section-title" id="howTitle" data-i18n="how.title">ثلاث خطوات. لا أكثر.</h2>
-          </div>
-          <div class="how-grid">
-            <div class="how-card">
-              <div class="how-num">١</div>
-              <h3 data-i18n="how.1.title">المكان ينشئ صفحة</h3>
-              <p data-i18n="how.1.text">يسجّل اسم المكان ويحصل على كود ورمز QR يطبعه على المكتب.</p>
-            </div>
-            <div class="how-card">
-              <div class="how-num">٢</div>
-              <h3 data-i18n="how.2.title">الزبون يأخذ رقم</h3>
-              <p data-i18n="how.2.text">يمسح الكود أو يكتب الرقم. يحصل على دور ويتابع من هاتفه.</p>
-            </div>
-            <div class="how-card">
-              <div class="how-num">٣</div>
-              <h3 data-i18n="how.3.title">يصل إشعار عند دوره</h3>
-              <p data-i18n="how.3.text">حتى لو كان في السيارة أو خارج المكان — يعرف متى جاء دوره.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <!-- PLACE / DASHBOARD -->
-      <section class="view" id="view-place" data-view="place">
-        <div class="place-top">
-          <button class="back-link" id="backHome" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-            <span data-i18n="nav.back">الرئيسية</span>
+      <header class="main-topbar">
+        <div class="main-topbar-left">
+          <button class="icon-btn mobile-back" id="mobileBackBtn" aria-label="Back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
           </button>
-          <div class="place-top-actions">
-            <button class="chip-btn" id="copyPlaceLinkBtn" type="button" data-i18n="place.copyLink">نسخ الرابط</button>
+          <div class="main-topbar-title-wrap">
+            <p class="main-topbar-eyebrow" id="mainEyebrow" data-i18n="main.eyebrow">hi.com.ly</p>
+            <h2 class="main-topbar-title" id="mainTitle" data-i18n="main.title">مرحباً</h2>
           </div>
         </div>
-
-        <div class="place-header">
-          <div class="place-identity">
-            <p class="eyebrow" data-i18n="place.eyebrow">صفحة الدور</p>
-            <div class="place-name-row">
-              <h1 class="place-name" id="placeNameDisplay">—</h1>
-              <button class="icon-btn" id="editNameBtn" type="button" title="Edit name" aria-label="Edit place name">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
-              </button>
-            </div>
-            <div class="place-name-edit" id="placeNameEdit" hidden>
-              <input class="text-input text-input-sm" id="placeNameInput" type="text" maxlength="60">
-              <button class="btn btn-primary btn-sm" id="saveNameBtn" type="button" data-i18n="place.saveName">حفظ</button>
-            </div>
-            <p class="place-meta">
-              <span data-i18n="place.codeLabel">كود المكان</span>
-              <span class="place-code-badge" id="placeCodeBadge">—</span>
-            </p>
-          </div>
-          <div class="place-live-badge" id="liveBadge">
+        <div class="main-topbar-actions">
+          <span class="live-badge" id="liveBadge" hidden>
             <span class="live-dot" aria-hidden="true"></span>
-            <span data-i18n="place.live">مباشر</span>
+            <span id="liveBadgeText" data-i18n="place.live">مباشر</span>
+          </span>
+          <div class="menu-wrap">
+            <button class="icon-btn" id="topMenuBtn" aria-label="Actions" aria-haspopup="true" aria-expanded="false">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
+            </button>
+            <div class="dropdown" id="topMenu" role="menu" hidden>
+              <button class="dropdown-item" role="menuitem" id="menuCopyLink" data-i18n="menu.copyLink">نسخ رابط المكان</button>
+              <button class="dropdown-item" role="menuitem" id="menuCopyCode" data-i18n="menu.copyCode">نسخ الكود</button>
+              <button class="dropdown-item" role="menuitem" id="menuToggleTheme" data-i18n="menu.theme">تبديل المظهر</button>
+              <button class="dropdown-item" role="menuitem" id="menuToggleLang" data-i18n="menu.lang">English</button>
+              <div class="dropdown-sep"></div>
+              <button class="dropdown-item danger" role="menuitem" id="menuClearLocal" data-i18n="menu.clear">مسح بيانات هذا الجهاز</button>
+            </div>
           </div>
         </div>
-
-        <div class="place-grid">
-          <!-- PUBLIC / CUSTOMER SIDE -->
-          <div class="panel panel-display">
-            <div class="panel-head panel-head-row">
-              <div>
-                <span class="panel-kicker" data-i18n="display.kicker">للزبون</span>
-                <h2 class="panel-title" data-i18n="display.title">تابع دورك</h2>
-              </div>
-              <div class="mode-switch" role="tablist" aria-label="View mode">
-                <button class="mode-btn active" role="tab" aria-selected="true" data-mode="customer" id="modeCustomer" data-i18n="display.modeCustomer">زبون</button>
-                <button class="mode-btn" role="tab" aria-selected="false" data-mode="screen" id="modeScreen" data-i18n="display.modeScreen">شاشة</button>
-              </div>
-            </div>
-
-            <div class="now-serving-card">
-              <p class="now-label" data-i18n="display.nowServing">الرقم الحالي</p>
-              <div class="now-number" id="currentNumber">0</div>
-              <p class="now-hint" id="nowHint" data-i18n="display.nowHint">لم يبدأ النداء بعد</p>
-            </div>
-
-            <div class="customer-action" id="customerAction">
-              <button class="btn btn-primary btn-xl btn-full" id="takeNumberBtn" type="button">
-                <span data-i18n="display.takeNumber">خذ رقم دور</span>
-              </button>
-              <p class="action-note" data-i18n="display.takeNote">اضغط مرة واحدة للحصول على رقمك.</p>
-            </div>
-
-            <div class="my-ticket" id="myTicket" hidden>
-              <div class="my-ticket-inner">
-                <p class="my-ticket-label" data-i18n="display.yourNumber">رقمك</p>
-                <div class="my-ticket-number" id="myTicketNumber">—</div>
-                <div class="my-ticket-status" id="myTicketStatus">
-                  <span class="status-pill waiting" id="myTicketPill" data-i18n="display.waiting">بانتظار دورك</span>
-                </div>
-                <p class="my-ticket-detail" id="myTicketDetail"></p>
-              </div>
-              <div class="ticket-actions">
-                <button class="btn btn-soft btn-full" id="enableNotifyBtn" type="button">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M9 17a3 3 0 0 0 6 0"/></svg>
-                  <span id="enableNotifyLabel" data-i18n="display.enableNotify">فعّل التنبيه عندما يقترب دورك</span>
+      </header>
+      <!-- HOME VIEW -->
+      <section class="view active" id="view-home" data-view="home">
+        <div class="content-wrap">
+          <div class="welcome-card">
+            <div class="welcome-card-inner">
+              <p class="eyebrow" data-i18n="hero.eyebrow">ظ†ط¸ط§ظ… ط¯ظˆط± ط¨ط³ظٹط· ظ„ظ„ط£ظ…ط§ظƒظ† ط§ظ„ط­ظ‚ظٹظ‚ظٹط©</p>
+              <h2 class="welcome-title"><span data-i18n="hero.title1">ط§ط¹ط±ظپ ط¯ظˆط±ظƒ</span> <span class="welcome-title-accent" data-i18n="hero.title2">ط¨ط¯ظˆظ† ظ…ط§ طھط³ط£ظ„.</span></h2>
+              <p class="welcome-lead" data-i18n="hero.lead">ط£ط¯ط®ظ„ ظƒظˆط¯ ط§ظ„ظ…ظƒط§ظ† ط£ظˆ ط§ظ…ط³ط­ QRطŒ ظˆطھط§ط¨ط¹ ط¯ظˆط±ظƒ ظ…ظ† ظ‡ط§طھظپظƒ. ظ„ط§ ط­ط³ط§ط¨. ظ„ط§ طھط·ط¨ظٹظ‚. ظ„ط§ طھط¹ظ‚ظٹط¯.</p>
+              <div class="welcome-actions">
+                <button class="btn btn-primary" id="heroCreateBtn" type="button">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  <span data-i18n="hero.create">ط¥ظ†ط´ط§ط، طµظپط­ط© ط¯ظˆط±</span>
                 </button>
-                <p class="ticket-note" id="notifyNote" data-i18n="display.notifyNote">اترك الصفحة مفتوحة على هاتفك. سننبّهك عندما يقترب دورك حتى لو كنت خارج المكان.</p>
+                <button class="btn btn-soft" id="heroHowBtn" type="button" data-i18n="hero.how">ظƒظٹظپ ظٹط¹ظ…ظ„طں</button>
               </div>
             </div>
-
-            <div class="stats-row">
-              <div class="stat">
-                <span class="stat-value" id="statLast">0</span>
-                <span class="stat-label" data-i18n="display.lastIssued">آخر رقم</span>
-              </div>
-              <div class="stat">
-                <span class="stat-value" id="statWaiting">0</span>
-                <span class="stat-label" data-i18n="display.waitingCount">بالانتظار</span>
-              </div>
+            <div class="welcome-mark" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="120" height="120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="64" height="64" rx="20" fill="url(#wg)"/>
+                <circle cx="32" cy="32" r="16" stroke="#f4f7f5" stroke-width="2.5" opacity=".95"/>
+                <path d="M21 32h22" stroke="#f4f7f5" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
+                <text x="32" y="36.5" text-anchor="middle" font-family="Georgia,serif" font-size="19" fill="#f4f7f5">hi</text>
+                <defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2a8c6a"/><stop offset="100%" stop-color="#1a5c46"/></linearGradient></defs>
+              </svg>
             </div>
           </div>
 
-          <!-- STAFF SIDE -->
-          <div class="panel panel-staff">
-            <div class="panel-head panel-head-row">
-              <div>
-                <span class="panel-kicker" data-i18n="staff.kicker">للموظف / صاحب المكان</span>
-                <h2 class="panel-title" data-i18n="staff.title">لوحة التحكم</h2>
+          <div class="home-grid">
+            <div class="panel panel-primary">
+              <div class="panel-head">
+                <span class="panel-kicker" data-i18n="join.kicker">ظ„ظ„ط²ط¨ظˆظ†</span>
+                <h2 class="panel-title" data-i18n="join.title">ط§ط¯ط®ظ„ ط¨ظƒظˆط¯ ط§ظ„ظ…ظƒط§ظ†</h2>
+                <p class="panel-sub" data-i18n="join.sub">ط£ط¯ط®ظ„ ط§ظ„ظƒظˆط¯ ط§ظ„ط°ظٹ ط£ط¹ط·ط§ظƒ ط¥ظٹط§ظ‡ ط§ظ„ظ…ظƒط§ظ† ظ„ظ…طھط§ط¨ط¹ط© ط§ظ„ط¯ظˆط± ط£ظˆ ط£ط®ط° ط±ظ‚ظ….</p>
               </div>
-              <button class="chip-btn" id="staffLockBtn" type="button" data-i18n="staff.locked">مقفلة</button>
+              <form class="join-form" id="joinForm" novalidate>
+                <label class="field-label" for="joinCodeInput" data-i18n="join.label">ظƒظˆط¯ ط§ظ„ظ…ظƒط§ظ†</label>
+                <div class="code-input-wrap">
+                  <input class="code-input" id="joinCodeInput" inputmode="numeric" autocomplete="off" placeholder="23" maxlength="10" dir="ltr">
+                  <button class="btn btn-primary" type="submit" id="joinBtn">
+                    <span data-i18n="join.button">ط¯ط®ظˆظ„</span>
+                    <svg class="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                  </button>
+                </div>
+              </form>
+              <div class="recent-places" id="recentPlaces" hidden>
+                <p class="recent-label" data-i18n="join.recent">ط£ظ…ط§ظƒظ† ط²ط±طھظ‡ط§ ظ…ط¤ط®ط±ط§ظ‹</p>
+                <div class="recent-list" id="recentChips"></div>
+              </div>
             </div>
 
-            <div class="staff-lock" id="staffLock">
-              <p class="staff-lock-text" data-i18n="staff.lockText">أدخل رمز PIN للتحكم في الأرقام (يظهر عند إنشاء الصفحة).</p>
-              <div class="pin-row">
-                <input class="text-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" maxlength="12" dir="ltr">
-                <button class="btn btn-dark" id="unlockBtn" type="button" data-i18n="staff.unlock">فتح</button>
+            <div class="panel panel-secondary">
+              <div class="panel-head">
+                <span class="panel-kicker" data-i18n="create.kicker">ظ„ظ„ظ…ظƒط§ظ† / ط§ظ„ط¹ظٹط§ط¯ط© / ط§ظ„ظ…ط­ظ„</span>
+                <h2 class="panel-title" data-i18n="create.title">ط£ظ†ط´ط¦ طµظپط­ط© ط¯ظˆط± ظ„ظ…ظƒط§ظ†ظƒ</h2>
+                <p class="panel-sub" data-i18n="create.sub">طµظپط­ط© ظˆط§ط­ط¯ط© ط¨ط±ظ‚ظ… ظˆظƒظˆط¯ ظˆQR. ط¬ط§ظ‡ط²ط© ط®ظ„ط§ظ„ ط«ظˆط§ظ†ظچ.</p>
               </div>
-              <p class="field-error" id="pinError" role="status" aria-live="polite"></p>
-            </div>
-
-            <div class="staff-controls" id="staffControls" hidden>
-              <div class="staff-now">
-                <div>
-                  <p class="staff-now-label" data-i18n="staff.current">الرقم الحالي</p>
-                  <div class="staff-now-number" id="staffCurrentNumber">0</div>
+              <form class="create-form" id="createForm" novalidate>
+                <label class="field-label" for="placeName" data-i18n="create.label">ط§ط³ظ… ط§ظ„ظ…ظƒط§ظ†</label>
+                <input class="text-input" id="placeName" type="text" autocomplete="organization" placeholder="ظ…ط«ط§ظ„: ط¹ظٹط§ط¯ط© ط§ظ„ط§ط¨طھط³ط§ظ…ط©" maxlength="60">
+                <label class="field-label field-label-gap" for="placeType" data-i18n="create.typeLabel">ظ†ظˆط¹ ط§ظ„ظ…ظƒط§ظ† (ظ„ظ„ظ…ط¸ظ‡ط± ط§ظ„ظ…ظ†ط§ط³ط¨)</label>
+                <div class="type-select-wrap">
+                  <select class="text-input type-select" id="placeType">
+                    <option value="clinic" data-i18n="type.clinic">ط¹ظٹط§ط¯ط© / طµط­ط©</option>
+                    <option value="barber" data-i18n="type.barber">ط­ظ„ط§ظ‚ / طµط§ظ„ظˆظ†</option>
+                    <option value="restaurant" data-i18n="type.restaurant">ظ…ط·ط¹ظ… / ظƒط§ظپظٹظ‡ / ط·ظ„ط¨ط§طھ</option>
+                    <option value="government" data-i18n="type.government">ط¬ظ‡ط© ط®ط¯ظ…ط© / ط­ظƒظˆظ…ظٹ</option>
+                    <option value="other" data-i18n="type.other">ط£ط®ط±ظ‰</option>
+                  </select>
                 </div>
-                <div class="staff-now-meta">
-                  <span data-i18n="staff.nextLabel">التالي</span>
-                  <strong id="staffNextNumber">1</strong>
-                </div>
-              </div>
-
-              <div class="control-grid">
-                <button class="btn btn-primary btn-xl control-main" id="nextBtn" type="button">
-                  <span data-i18n="staff.next">نداء الرقم التالي</span>
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                <p class="field-hint" data-i18n="create.hint">ظٹط¸ظ‡ط± ط§ظ„ط§ط³ظ… ظپظٹ طµظپط­ط© ط§ظ„ط²ط¨ط§ط¦ظ†. ظٹطھظ… ط­ظپط¸ظ‡ ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط² ط£ظٹط¶ط§ظ‹.</p>
+                <p class="field-error" id="createError" role="status" aria-live="polite"></p>
+                <button class="btn btn-dark btn-full" type="submit" id="createBtn">
+                  <span data-i18n="create.button">ط¥ظ†ط´ط§ط، طµظپط­ط© ط§ظ„ط¯ظˆط±</span>
                 </button>
-                <button class="btn btn-soft" id="repeatBtn" type="button" data-i18n="staff.repeat">إعادة النداء</button>
-                <button class="btn btn-soft" id="prevBtn" type="button" data-i18n="staff.prev">رجوع رقم</button>
-              </div>
-
-              <div class="control-secondary">
-                <button class="btn btn-ghost-danger" id="resetBtn" type="button" data-i18n="staff.reset">تصفير طابور اليوم</button>
-              </div>
-              <p class="staff-note" data-i18n="staff.note">اضغط "التالي" عندما يجهز الدور التالي. يعمل من الهاتف أو الكمبيوتر.</p>
-
-              <div class="device-link-box">
-                <p class="device-link-title" data-i18n="staff.deviceTitle">ربط جهاز الموظف (بدون طباعة)</p>
-                <p class="device-link-text" data-i18n="staff.deviceText">افتح هذا الرابط على هاتف/كمبيوتر الموظف ليتم ربط لوحة التحكم تلقائياً. لا تشاركه مع الزبائن.</p>
-                <div class="share-link-row">
-                  <input class="share-link-input" id="staffLinkInput" type="text" readonly dir="ltr">
-                  <button class="btn btn-dark btn-sm" id="copyStaffLinkBtn" type="button" data-i18n="staff.copyDeviceLink">نسخ رابط الموظف</button>
-                </div>
-                <div class="staff-qr-wrap">
-                  <div class="qr-frame qr-frame-sm">
-                    <div id="staffQrCanvas" class="qr-canvas qr-canvas-sm"></div>
-                  </div>
-                  <p class="ticket-note" data-i18n="staff.deviceQrNote">امسح هذا الكود من جهاز الموظف لفتح لوحة التحكم مباشرة.</p>
-                </div>
-              </div>
+              </form>
             </div>
           </div>
-        </div>
 
-        <!-- QR / SHARE -->
-        <div class="panel panel-share">
-          <div class="share-grid">
-            <div class="share-info">
-              <p class="eyebrow" data-i18n="share.eyebrow">مشاركة المكان</p>
-              <h2 class="section-title share-title" data-i18n="share.title">رمز QR جاهز للطباعة</h2>
-              <p class="share-text" data-i18n="share.text">اطبع الكود وضعه على المكتب أو المدخل. الزبون يمسحه أو يكتب الكود يدوياً — لا يحتاج كاميرا.</p>
-              <div class="share-link-box">
-                <span class="share-link-label" data-i18n="share.linkLabel">رابط المكان</span>
-                <div class="share-link-row">
-                  <input class="share-link-input" id="shareLinkInput" type="text" readonly dir="ltr">
-                  <button class="btn btn-dark btn-sm" id="copyLinkBtn2" type="button" data-i18n="share.copy">نسخ</button>
-                </div>
-              </div>
-              <div class="share-code-big">
-                <span class="share-code-big-label" data-i18n="share.codeLabel">الكود اليدوي</span>
-                <span class="share-code-big-value" id="shareCodeBig">—</span>
-              </div>
+          <div class="features-strip" id="howSection">
+            <div class="feature-item">
+              <div class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h4"/></svg></div>
+              <div><h3 data-i18n="how.1.title">ط§ظ„ظ…ظƒط§ظ† ظٹظ†ط´ط¦ طµظپط­ط©</h3><p data-i18n="how.1.text">ظٹط³ط¬ظ‘ظ„ ط§ط³ظ… ط§ظ„ظ…ظƒط§ظ† ظˆظٹط­طµظ„ ط¹ظ„ظ‰ ظƒظˆط¯ ظˆط±ظ…ط² QR.</p></div>
             </div>
-            <div class="share-qr">
-              <div class="qr-frame" id="qrFrame">
-                <div id="qrCanvas" class="qr-canvas" aria-label="QR code"></div>
-              </div>
-              <p class="qr-caption" id="qrCaption">hi.com.ly</p>
-              <button class="btn btn-soft" id="downloadQrBtn" type="button" data-i18n="share.downloadQr">تحميل QR</button>
+            <div class="feature-item">
+              <div class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+              <div><h3 data-i18n="how.2.title">ط§ظ„ط²ط¨ظˆظ† ظٹط£ط®ط° ط±ظ‚ظ…</h3><p data-i18n="how.2.text">ظٹظ…ط³ط­ ط§ظ„ظƒظˆط¯ ط£ظˆ ظٹظƒطھط¨ظ‡ ظˆظٹطھط§ط¨ط¹ ظ…ظ† ظ‡ط§طھظپظ‡.</p></div>
             </div>
-          </div>
-        </div>
-
-        <!-- TOOLS -->
-        <div class="panel panel-tools">
-          <div class="panel-head">
-            <span class="panel-kicker" data-i18n="tools.kicker">أدوات</span>
-            <h2 class="panel-title" data-i18n="tools.title">إدارة الجلسة على هذا الجهاز</h2>
-            <p class="panel-sub" data-i18n="tools.sub">يتم حفظ اسم المكان ورمز الموظف محلياً في متصفحك فقط لتسهيل العودة.</p>
-          </div>
-          <div class="tools-grid">
-            <div class="tool-card">
-              <h3 data-i18n="tools.resetLocal.title">مسح بيانات هذا الجهاز</h3>
-              <p data-i18n="tools.resetLocal.text">يمسح الاسم المحفوظ ورمز الموظف والأماكن الأخيرة من هذا المتصفح.</p>
-              <button class="btn btn-ghost-danger" id="clearLocalBtn" type="button" data-i18n="tools.resetLocal.btn">مسح البيانات المحلية</button>
-            </div>
-            <div class="tool-card">
-              <h3 data-i18n="tools.newPlace.title">إنشاء مكان جديد</h3>
-              <p data-i18n="tools.newPlace.text">أنشئ صفحة دور جديدة لمكان آخر بكود مختلف.</p>
-              <a class="btn btn-soft" href="#/" data-route="home" data-i18n="tools.newPlace.btn">مكان جديد</a>
+            <div class="feature-item">
+              <div class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M9 17a3 3 0 0 0 6 0"/></svg></div>
+              <div><h3 data-i18n="how.3.title">ظٹطµظ„ ط¥ط´ط¹ط§ط± ط¹ظ†ط¯ ط¯ظˆط±ظ‡</h3><p data-i18n="how.3.text">ط­طھظ‰ ظ„ظˆ ظƒط§ظ† ط®ط§ط±ط¬ ط§ظ„ظ…ظƒط§ظ† â€” ظٹط¹ط±ظپ ظ…طھظ‰ ط¬ط§ط، ط¯ظˆط±ظ‡.</p></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- GENERIC QR GENERATOR (for the domain / any link) -->
-      <section class="view" id="view-qr" data-view="qr">
-        <div class="place-top">
-          <button class="back-link" id="backHome2" type="button">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-            <span data-i18n="nav.back">الرئيسية</span>
-          </button>
-        </div>
-        <div class="panel panel-qrgen">
-          <div class="panel-head">
-            <p class="eyebrow" data-i18n="qrgen.eyebrow">أداة مجانية</p>
-            <h2 class="section-title" data-i18n="qrgen.title">مولّد رمز QR</h2>
-            <p class="panel-sub" data-i18n="qrgen.sub">أنشئ رمز QR لأي رابط أو كود مكان. يعمل داخل الموقع ومجاناً.</p>
+      <!-- PLACE VIEW -->
+      <section class="view" id="view-place" data-view="place">
+        <div class="content-wrap">
+          <div class="place-top">
+            <button class="back-link" id="backHome" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+              <span data-i18n="nav.back">ط§ظ„ط±ط¦ظٹط³ظٹط©</span>
+            </button>
+            <div class="place-top-actions">
+              <button class="chip-btn" id="copyPlaceLinkBtn" type="button" data-i18n="place.copyLink">ظ†ط³ط® ط§ظ„ط±ط§ط¨ط·</button>
+            </div>
           </div>
-          <div class="qrgen-grid">
-            <div class="qrgen-form">
-              <label class="field-label" for="qrInput" data-i18n="qrgen.label">الرابط أو النص</label>
-              <textarea class="text-input qrgen-textarea" id="qrInput" rows="3" dir="ltr" placeholder="https://hi.com.ly/23"></textarea>
-              <div class="qrgen-actions">
-                <button class="btn btn-primary" id="genQrBtn" type="button" data-i18n="qrgen.generate">إنشاء QR</button>
-                <button class="btn btn-soft" id="genQrForPlaceBtn" type="button" data-i18n="qrgen.usePlace">استخدم رابط المكان الحالي</button>
+
+          <div class="place-header">
+            <div class="place-identity">
+              <p class="eyebrow" data-i18n="place.eyebrow">طµظپط­ط© ط§ظ„ط¯ظˆط±</p>
+              <div class="place-name-row">
+                <h1 class="place-name" id="placeNameDisplay">â€”</h1>
+                <button class="icon-btn" id="editNameBtn" type="button" title="Edit name" aria-label="Edit place name">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </button>
+              </div>
+              <div class="place-name-edit" id="placeNameEdit" hidden>
+                <input class="text-input text-input-sm" id="placeNameInput" type="text" maxlength="60">
+                <button class="btn btn-primary btn-sm" id="saveNameBtn" type="button" data-i18n="place.saveName">ط­ظپط¸</button>
+              </div>
+              <p class="place-meta">
+                <span data-i18n="place.codeLabel">ظƒظˆط¯ ط§ظ„ظ…ظƒط§ظ†</span>
+                <span class="place-code-badge" id="placeCodeBadge">â€”</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="place-grid">
+            <div class="panel panel-display">
+              <div class="panel-head panel-head-row">
+                <div>
+                  <span class="panel-kicker" data-i18n="display.kicker">ظ„ظ„ط²ط¨ظˆظ†</span>
+                  <h2 class="panel-title" data-i18n="display.title">طھط§ط¨ط¹ ط¯ظˆط±ظƒ</h2>
+                </div>
+                <div class="mode-switch" role="tablist" aria-label="View mode">
+                  <button class="mode-btn active" role="tab" aria-selected="true" data-mode="customer" id="modeCustomer" data-i18n="display.modeCustomer">ط²ط¨ظˆظ†</button>
+                  <button class="mode-btn" role="tab" aria-selected="false" data-mode="screen" id="modeScreen" data-i18n="display.modeScreen">ط´ط§ط´ط©</button>
+                </div>
+              </div>
+
+              <div class="now-serving-card">
+                <p class="now-label" data-i18n="display.nowServing">ط§ظ„ط±ظ‚ظ… ط§ظ„ط­ط§ظ„ظٹ</p>
+                <div class="now-number" id="currentNumber">0</div>
+                <p class="now-hint" id="nowHint" data-i18n="display.nowHint">ظ„ظ… ظٹط¨ط¯ط£ ط§ظ„ظ†ط¯ط§ط، ط¨ط¹ط¯</p>
+              </div>
+
+              <div class="customer-action" id="customerAction">
+                <button class="btn btn-primary btn-xl btn-full" id="takeNumberBtn" type="button">
+                  <span data-i18n="display.takeNumber">ط®ط° ط±ظ‚ظ… ط¯ظˆط±</span>
+                </button>
+                <p class="action-note" data-i18n="display.takeNote">ط§ط¶ط؛ط· ظ…ط±ط© ظˆط§ط­ط¯ط© ظ„ظ„ط­طµظˆظ„ ط¹ظ„ظ‰ ط±ظ‚ظ…ظƒ.</p>
+              </div>
+
+              <div class="my-ticket" id="myTicket" hidden>
+                <div class="my-ticket-inner">
+                  <p class="my-ticket-label" data-i18n="display.yourNumber">ط±ظ‚ظ…ظƒ</p>
+                  <div class="my-ticket-number" id="myTicketNumber">â€”</div>
+                  <div class="my-ticket-status" id="myTicketStatus">
+                    <span class="status-pill waiting" id="myTicketPill" data-i18n="display.waiting">ط¨ط§ظ†طھط¸ط§ط± ط¯ظˆط±ظƒ</span>
+                  </div>
+                  <p class="my-ticket-detail" id="myTicketDetail"></p>
+                </div>
+                <div class="ticket-actions">
+                  <button class="btn btn-soft btn-full" id="enableNotifyBtn" type="button">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M9 17a3 3 0 0 0 6 0"/></svg>
+                    <span id="enableNotifyLabel" data-i18n="display.enableNotify">ظپط¹ظ‘ظ„ ط§ظ„طھظ†ط¨ظٹظ‡ ط¹ظ†ط¯ظ…ط§ ظٹظ‚طھط±ط¨ ط¯ظˆط±ظƒ</span>
+                  </button>
+                  <p class="ticket-note" id="notifyNote" data-i18n="display.notifyNote">ط§طھط±ظƒ ط§ظ„طµظپط­ط© ظ…ظپطھظˆط­ط© ط¹ظ„ظ‰ ظ‡ط§طھظپظƒ. ط³ظ†ظ†ط¨ظ‘ظ‡ظƒ ط¹ظ†ط¯ظ…ط§ ظٹظ‚طھط±ط¨ ط¯ظˆط±ظƒ ط­طھظ‰ ظ„ظˆ ظƒظ†طھ ط®ط§ط±ط¬ ط§ظ„ظ…ظƒط§ظ†.</p>
+                </div>
+              </div>
+
+              <div class="stats-row">
+                <div class="stat">
+                  <span class="stat-value" id="statLast">0</span>
+                  <span class="stat-label" data-i18n="display.lastIssued">ط¢ط®ط± ط±ظ‚ظ…</span>
+                </div>
+                <div class="stat">
+                  <span class="stat-value" id="statWaiting">0</span>
+                  <span class="stat-label" data-i18n="display.waitingCount">ط¨ط§ظ„ط§ظ†طھط¸ط§ط±</span>
+                </div>
               </div>
             </div>
-            <div class="qrgen-preview">
-              <div class="qr-frame">
-                <div id="qrGenCanvas" class="qr-canvas"></div>
+
+            <div class="panel panel-staff">
+              <div class="panel-head panel-head-row">
+                <div>
+                  <span class="panel-kicker" data-i18n="staff.kicker">ظ„ظ„ظ…ظˆط¸ظپ / طµط§ط­ط¨ ط§ظ„ظ…ظƒط§ظ†</span>
+                  <h2 class="panel-title" data-i18n="staff.title">ظ„ظˆط­ط© ط§ظ„طھط­ظƒظ…</h2>
+                </div>
+                <button class="chip-btn" id="staffLockBtn" type="button" data-i18n="staff.locked">ظ…ظ‚ظپظ„ط©</button>
               </div>
-              <button class="btn btn-soft" id="downloadQrGenBtn" type="button" data-i18n="share.downloadQr">تحميل QR</button>
+
+              <div class="staff-lock" id="staffLock">
+                <p class="staff-lock-text" data-i18n="staff.lockText">ط£ط¯ط®ظ„ ط±ظ…ط² PIN ظ„ظ„طھط­ظƒظ… ظپظٹ ط§ظ„ط£ط±ظ‚ط§ظ… (ظٹط¸ظ‡ط± ط¹ظ†ط¯ ط¥ظ†ط´ط§ط، ط§ظ„طµظپط­ط©).</p>
+                <div class="pin-row">
+                  <input class="text-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" maxlength="12" dir="ltr">
+                  <button class="btn btn-dark" id="unlockBtn" type="button" data-i18n="staff.unlock">ظپطھط­</button>
+                </div>
+                <p class="field-error" id="pinError" role="status" aria-live="polite"></p>
+              </div>
+
+              <div class="staff-controls" id="staffControls" hidden>
+                <div class="staff-now">
+                  <div>
+                    <p class="staff-now-label" data-i18n="staff.current">ط§ظ„ط±ظ‚ظ… ط§ظ„ط­ط§ظ„ظٹ</p>
+                    <div class="staff-now-number" id="staffCurrentNumber">0</div>
+                  </div>
+                  <div class="staff-now-meta">
+                    <span data-i18n="staff.nextLabel">ط§ظ„طھط§ظ„ظٹ</span>
+                    <strong id="staffNextNumber">1</strong>
+                  </div>
+                </div>
+
+                <div class="control-grid">
+                  <button class="btn btn-primary btn-xl control-main" id="nextBtn" type="button">
+                    <span data-i18n="staff.next">ظ†ط¯ط§ط، ط§ظ„ط±ظ‚ظ… ط§ظ„طھط§ظ„ظٹ</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                  </button>
+                  <button class="btn btn-soft" id="repeatBtn" type="button" data-i18n="staff.repeat">ط¥ط¹ط§ط¯ط© ط§ظ„ظ†ط¯ط§ط،</button>
+                  <button class="btn btn-soft" id="prevBtn" type="button" data-i18n="staff.prev">ط±ط¬ظˆط¹ ط±ظ‚ظ…</button>
+                </div>
+
+                <div class="control-secondary">
+                  <button class="btn btn-ghost-danger" id="resetBtn" type="button" data-i18n="staff.reset">طھطµظپظٹط± ط·ط§ط¨ظˆط± ط§ظ„ظٹظˆظ…</button>
+                </div>
+                <p class="staff-note" data-i18n="staff.note">ط§ط¶ط؛ط· "ط§ظ„طھط§ظ„ظٹ" ط¹ظ†ط¯ظ…ط§ ظٹط¬ظ‡ط² ط§ظ„ط¯ظˆط± ط§ظ„طھط§ظ„ظٹ. ظٹط¹ظ…ظ„ ظ…ظ† ط§ظ„ظ‡ط§طھظپ ط£ظˆ ط§ظ„ظƒظ…ط¨ظٹظˆطھط±.</p>
+
+                <div class="device-link-box">
+                  <p class="device-link-title" data-i18n="staff.deviceTitle">ط±ط¨ط· ط¬ظ‡ط§ط² ط§ظ„ظ…ظˆط¸ظپ (ط¨ط¯ظˆظ† ط·ط¨ط§ط¹ط©)</p>
+                  <p class="device-link-text" data-i18n="staff.deviceText">ط§ظپطھط­ ظ‡ط°ط§ ط§ظ„ط±ط§ط¨ط· ط¹ظ„ظ‰ ظ‡ط§طھظپ/ظƒظ…ط¨ظٹظˆطھط± ط§ظ„ظ…ظˆط¸ظپ ظ„ظٹطھظ… ط±ط¨ط· ظ„ظˆط­ط© ط§ظ„طھط­ظƒظ… طھظ„ظ‚ط§ط¦ظٹط§ظ‹. ظ„ط§ طھط´ط§ط±ظƒظ‡ ظ…ط¹ ط§ظ„ط²ط¨ط§ط¦ظ†.</p>
+                  <div class="share-link-row">
+                    <input class="share-link-input" id="staffLinkInput" type="text" readonly dir="ltr">
+                    <button class="btn btn-dark btn-sm" id="copyStaffLinkBtn" type="button" data-i18n="staff.copyDeviceLink">ظ†ط³ط® ط±ط§ط¨ط· ط§ظ„ظ…ظˆط¸ظپ</button>
+                  </div>
+                  <div class="staff-qr-wrap">
+                    <div class="qr-frame qr-frame-sm">
+                      <div id="staffQrCanvas" class="qr-canvas qr-canvas-sm"></div>
+                    </div>
+                    <p class="ticket-note" data-i18n="staff.deviceQrNote">ط§ظ…ط³ط­ ظ‡ط°ط§ ط§ظ„ظƒظˆط¯ ظ…ظ† ط¬ظ‡ط§ط² ط§ظ„ظ…ظˆط¸ظپ ظ„ظپطھط­ ظ„ظˆط­ط© ط§ظ„طھط­ظƒظ… ظ…ط¨ط§ط´ط±ط©.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel panel-share">
+            <div class="share-grid">
+              <div class="share-info">
+                <p class="eyebrow" data-i18n="share.eyebrow">ظ…ط´ط§ط±ظƒط© ط§ظ„ظ…ظƒط§ظ†</p>
+                <h2 class="section-title share-title" data-i18n="share.title">ط±ظ…ط² QR ط¬ط§ظ‡ط² ظ„ظ„ط·ط¨ط§ط¹ط©</h2>
+                <p class="share-text" data-i18n="share.text">ط§ط·ط¨ط¹ ط§ظ„ظƒظˆط¯ ظˆط¶ط¹ظ‡ ط¹ظ„ظ‰ ط§ظ„ظ…ظƒطھط¨ ط£ظˆ ط§ظ„ظ…ط¯ط®ظ„. ط§ظ„ط²ط¨ظˆظ† ظٹظ…ط³ط­ظ‡ ط£ظˆ ظٹظƒطھط¨ ط§ظ„ظƒظˆط¯ ظٹط¯ظˆظٹط§ظ‹ â€” ظ„ط§ ظٹط­طھط§ط¬ ظƒط§ظ…ظٹط±ط§.</p>
+                <div class="share-link-box">
+                  <span class="share-link-label" data-i18n="share.linkLabel">ط±ط§ط¨ط· ط§ظ„ظ…ظƒط§ظ†</span>
+                  <div class="share-link-row">
+                    <input class="share-link-input" id="shareLinkInput" type="text" readonly dir="ltr">
+                    <button class="btn btn-dark btn-sm" id="copyLinkBtn2" type="button" data-i18n="share.copy">ظ†ط³ط®</button>
+                  </div>
+                </div>
+                <div class="share-code-big">
+                  <span class="share-code-big-label" data-i18n="share.codeLabel">ط§ظ„ظƒظˆط¯ ط§ظ„ظٹط¯ظˆظٹ</span>
+                  <span class="share-code-big-value" id="shareCodeBig">â€”</span>
+                </div>
+              </div>
+              <div class="share-qr">
+                <div class="qr-frame" id="qrFrame">
+                  <div id="qrCanvas" class="qr-canvas" aria-label="QR code"></div>
+                </div>
+                <p class="qr-caption" id="qrCaption">hi.com.ly</p>
+                <button class="btn btn-soft" id="downloadQrBtn" type="button" data-i18n="share.downloadQr">طھط­ظ…ظٹظ„ QR</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel panel-tools">
+            <div class="panel-head">
+              <span class="panel-kicker" data-i18n="tools.kicker">ط£ط¯ظˆط§طھ</span>
+              <h2 class="panel-title" data-i18n="tools.title">ط¥ط¯ط§ط±ط© ط§ظ„ط¬ظ„ط³ط© ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط²</h2>
+              <p class="panel-sub" data-i18n="tools.sub">ظٹطھظ… ط­ظپط¸ ط§ط³ظ… ط§ظ„ظ…ظƒط§ظ† ظˆط±ظ…ط² ط§ظ„ظ…ظˆط¸ظپ ظ…ط­ظ„ظٹط§ظ‹ ظپظٹ ظ…طھطµظپط­ظƒ ظپظ‚ط· ظ„طھط³ظ‡ظٹظ„ ط§ظ„ط¹ظˆط¯ط©.</p>
+            </div>
+            <div class="tools-grid">
+              <div class="tool-card">
+                <h3 data-i18n="tools.resetLocal.title">ظ…ط³ط­ ط¨ظٹط§ظ†ط§طھ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط²</h3>
+                <p data-i18n="tools.resetLocal.text">ظٹظ…ط³ط­ ط§ظ„ط§ط³ظ… ط§ظ„ظ…ط­ظپظˆط¸ ظˆط±ظ…ط² ط§ظ„ظ…ظˆط¸ظپ ظˆط§ظ„ط£ظ…ط§ظƒظ† ط§ظ„ط£ط®ظٹط±ط© ظ…ظ† ظ‡ط°ط§ ط§ظ„ظ…طھطµظپط­.</p>
+                <button class="btn btn-ghost-danger" id="clearLocalBtn" type="button" data-i18n="tools.resetLocal.btn">ظ…ط³ط­ ط§ظ„ط¨ظٹط§ظ†ط§طھ ط§ظ„ظ…ط­ظ„ظٹط©</button>
+              </div>
+              <div class="tool-card">
+                <h3 data-i18n="tools.newPlace.title">ط¥ظ†ط´ط§ط، ظ…ظƒط§ظ† ط¬ط¯ظٹط¯</h3>
+                <p data-i18n="tools.newPlace.text">ط£ظ†ط´ط¦ طµظپط­ط© ط¯ظˆط± ط¬ط¯ظٹط¯ط© ظ„ظ…ظƒط§ظ† ط¢ط®ط± ط¨ظƒظˆط¯ ظ…ط®طھظ„ظپ.</p>
+                <a class="btn btn-soft" href="#/" data-route="home" data-i18n="tools.newPlace.btn">ظ…ظƒط§ظ† ط¬ط¯ظٹط¯</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- QR VIEW -->
+      <section class="view" id="view-qr" data-view="qr">
+        <div class="content-wrap">
+          <div class="panel panel-qrgen">
+            <div class="panel-head">
+              <p class="eyebrow" data-i18n="qrgen.eyebrow">ط£ط¯ط§ط© ظ…ط¬ط§ظ†ظٹط©</p>
+              <h2 class="section-title" data-i18n="qrgen.title">ظ…ظˆظ„ظ‘ط¯ ط±ظ…ط² QR</h2>
+              <p class="panel-sub" data-i18n="qrgen.sub">ط£ظ†ط´ط¦ ط±ظ…ط² QR ظ„ط£ظٹ ط±ط§ط¨ط· ط£ظˆ ظƒظˆط¯ ظ…ظƒط§ظ†. ظٹط¹ظ…ظ„ ط¯ط§ط®ظ„ ط§ظ„ظ…ظˆظ‚ط¹ ظˆظ…ط¬ط§ظ†ط§ظ‹.</p>
+            </div>
+            <div class="qrgen-grid">
+              <div class="qrgen-form">
+                <label class="field-label" for="qrInput" data-i18n="qrgen.label">ط§ظ„ط±ط§ط¨ط· ط£ظˆ ط§ظ„ظ†طµ</label>
+                <textarea class="text-input qrgen-textarea" id="qrInput" rows="3" dir="ltr" placeholder="https://hi.com.ly/23"></textarea>
+                <div class="qrgen-actions">
+                  <button class="btn btn-primary" id="genQrBtn" type="button" data-i18n="qrgen.generate">ط¥ظ†ط´ط§ط، QR</button>
+                  <button class="btn btn-soft" id="genQrForPlaceBtn" type="button" data-i18n="qrgen.usePlace">ط§ط³طھط®ط¯ظ… ط±ط§ط¨ط· ط§ظ„ظ…ظƒط§ظ† ط§ظ„ط­ط§ظ„ظٹ</button>
+                </div>
+              </div>
+              <div class="qrgen-preview">
+                <div class="qr-frame">
+                  <div id="qrGenCanvas" class="qr-canvas"></div>
+                </div>
+                <button class="btn btn-soft" id="downloadQrGenBtn" type="button" data-i18n="share.downloadQr">طھط­ظ…ظٹظ„ QR</button>
+              </div>
             </div>
           </div>
         </div>
       </section>
     </main>
-
-    <footer class="footer">
-      <div class="footer-brand">
-        <span class="brand-name footer-logo">hi<span class="brand-dot">.</span><span class="brand-tld">com.ly</span></span>
-        <p class="footer-tag" data-i18n="footer.tag">نظام دور بسيط وواضح.</p>
-      </div>
-      <div class="footer-links">
-        <a href="#/qr" data-route="qr" data-i18n="footer.qr">مولّد QR</a>
-        <button class="footer-link-btn" id="footerClearBtn" type="button" data-i18n="footer.clear">مسح البيانات المحلية</button>
-      </div>
-      <p class="footer-note" data-i18n="footer.note">نسخة أولية للتجربة. لا يتم حفظ بيانات الزبائن بشكل دائم.</p>
-    </footer>
   </div>
 
   <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
-  <audio id="notifySound" preload="auto">
-    <source src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=" type="audio/wav">
-  </audio>
-
   <script src="/qrcode.min.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
+

@@ -35,6 +35,27 @@
       'how.2.text': 'يمسح الكود أو يكتبه. يحصل على دور ويتابع من هاتفه.',
       'how.3.title': 'يصل إشعار عند دوره',
       'how.3.text': 'حتى لو كان في السيارة أو خارج المكان — يعرف متى جاء دوره.',
+      'nav.home': 'الرئيسية',
+      'nav.place': 'الدور',
+      'nav.theme': 'المظهر',
+      'nav.more': 'المزيد',
+      'splash.sub': 'نظام دور بسيط وواضح',
+      'splash.foot': 'خصوصية بسيطة. بدون حساب. بدون سجل دائم.',
+      'side.title': 'الدور',
+      'side.sub': 'اعرف دورك بدون ما تسأل.',
+      'tabs.all': 'الكل',
+      'tabs.recent': 'الأخيرة',
+      'tabs.owned': 'أماكني',
+      'empty.title': 'لا توجد أماكن بعد',
+      'empty.text': 'أنشئ صفحة دور لمكانك أو أدخل كود مكان للمتابعة.',
+      'create.open': 'إنشاء صفحة دور',
+      'main.eyebrow': 'hi.com.ly',
+      'main.title': 'مرحباً',
+      'menu.copyLink': 'نسخ رابط المكان',
+      'menu.copyCode': 'نسخ الكود',
+      'menu.theme': 'تبديل المظهر (ليلي/نهاري)',
+      'menu.lang': 'English',
+      'menu.clear': 'مسح بيانات هذا الجهاز',
       'nav.back': 'الرئيسية',
       'place.eyebrow': 'صفحة الدور',
       'place.codeLabel': 'كود المكان',
@@ -168,6 +189,27 @@
       'how.2.text': 'They scan or type the code, get a number, and follow it from their phone.',
       'how.3.title': 'They get notified at their turn',
       'how.3.text': 'Even if they are in the car or outside — they know when it is their turn.',
+      'nav.home': 'Home',
+      'nav.place': 'Queue',
+      'nav.theme': 'Theme',
+      'nav.more': 'More',
+      'splash.sub': 'A simple, clear queue system',
+      'splash.foot': 'Simple privacy. No account. No permanent log.',
+      'side.title': 'Queue',
+      'side.sub': 'Know your turn without asking.',
+      'tabs.all': 'All',
+      'tabs.recent': 'Recent',
+      'tabs.owned': 'My places',
+      'empty.title': 'No places yet',
+      'empty.text': 'Create a queue page for your place, or enter a place code to follow.',
+      'create.open': 'Create queue page',
+      'main.eyebrow': 'hi.com.ly',
+      'main.title': 'Welcome',
+      'menu.copyLink': 'Copy place link',
+      'menu.copyCode': 'Copy code',
+      'menu.theme': 'Toggle theme (dark/light)',
+      'menu.lang': 'العربية',
+      'menu.clear': 'Clear this device data',
       'nav.back': 'Home',
       'place.eyebrow': 'Queue page',
       'place.codeLabel': 'Place code',
@@ -277,6 +319,7 @@
 
   const state = {
     lang: localStorage.getItem('hi_lang') || 'ar',
+    theme: localStorage.getItem('hi_theme') || 'light',
     route: { name: 'home', code: null },
     place: null,           // public place data
     staffToken: null,      // for current place
@@ -560,6 +603,7 @@
     const p = state.place;
     if (!p) return;
     applyPlaceTheme(p.type);
+    updateTopbar();
     $('#placeNameDisplay').textContent = p.name || t('place.defaultName');
     $('#placeCodeBadge').textContent = p.code;
     $('#currentNumber').textContent = fmtNum(p.current || 0);
@@ -884,13 +928,16 @@
     overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
   }
 
-  async function joinByCode() {
-    const raw = ($('#joinCode').value || '').trim();
+  async function joinByCode(source) {
+    const input = source === 'panel' ? $('#joinCodeInput') : ($('#joinCode') || $('#joinCodeInput'));
+    const raw = ((input && input.value) || ($('#joinCode') && $('#joinCode').value) || ($('#joinCodeInput') && $('#joinCodeInput').value) || '').trim();
     const err = $('#joinError');
-    err.textContent = '';
-    if (!raw) { err.textContent = t('err.codeRequired'); return; }
+    if (err) err.textContent = '';
+    if (!raw) { if (err) err.textContent = t('err.codeRequired'); return; }
     const code = raw.replace(/[^0-9A-Za-z_-]/g, '');
-    if (!code) { err.textContent = t('err.codeRequired'); return; }
+    if (!code) { if (err) err.textContent = t('err.codeRequired'); return; }
+    if ($('#joinCode')) $('#joinCode').value = code;
+    if ($('#joinCodeInput')) $('#joinCodeInput').value = code;
     navigate(`#/p/${encodeURIComponent(code)}`);
   }
 
@@ -1127,37 +1174,39 @@
   }
   // ---------------- events ----------------
   function bind() {
-    $('#langToggle').addEventListener('click', () => {
-      applyLang(state.lang === 'ar' ? 'en' : 'ar');
-    });
+    const on = (sel, ev, fn) => { const el = $(sel); if (el) el.addEventListener(ev, fn); };
 
-    $('#joinForm').addEventListener('submit', (e) => { e.preventDefault(); joinByCode(); });
-    $('#createForm').addEventListener('submit', (e) => { e.preventDefault(); createPlace(); });
+    on('#langToggle', 'click', () => { applyLang(state.lang === 'ar' ? 'en' : 'ar'); });
+    on('#themeToggle', 'click', toggleTheme);
 
-    $('#takeNumberBtn').addEventListener('click', takeNumber);
-    $('#enableNotifyBtn').addEventListener('click', enableNotifications);
+    on('#joinForm', 'submit', (e) => { e.preventDefault(); joinByCode('panel'); });
+    on('#joinGoBtn', 'click', () => joinByCode('side'));
+    on('#joinCode', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); joinByCode('side'); } });
+    on('#createForm', 'submit', (e) => { e.preventDefault(); createPlace(); });
 
-    $('#unlockBtn').addEventListener('click', unlockStaff);
-    $('#pinInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); unlockStaff(); } });
-    $('#staffLockBtn').addEventListener('click', () => {
-      if (state.staffToken) { lockStaff(); } else { $('#pinInput').focus(); }
-    });
+    on('#heroCreateBtn', 'click', () => { const el = $('#placeName'); if (el) { el.focus(); el.scrollIntoView({behavior:'smooth', block:'center'}); } });
+    on('#openCreateBtn', 'click', () => { showView('home'); setActiveNav('home'); closeMenus(); setTimeout(() => { const el = $('#placeName'); if (el) { el.focus(); el.scrollIntoView({behavior:'smooth', block:'center'}); } }, 120); });
+    on('#heroHowBtn', 'click', () => { const el = document.getElementById('howSection'); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); });
 
-    $('#nextBtn').addEventListener('click', () => staffAction('next').catch(()=>{}));
-    $('#prevBtn').addEventListener('click', () => staffAction('prev').catch(()=>{}));
-    $('#repeatBtn').addEventListener('click', () => {
+    on('#takeNumberBtn', 'click', takeNumber);
+    on('#enableNotifyBtn', 'click', enableNotifications);
+
+    on('#unlockBtn', 'click', unlockStaff);
+    on('#pinInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); unlockStaff(); } });
+    on('#staffLockBtn', 'click', () => { if (state.staffToken) { lockStaff(); } else { const p=$('#pinInput'); if(p) p.focus(); } });
+
+    on('#nextBtn', 'click', () => staffAction('next').catch(()=>{}));
+    on('#prevBtn', 'click', () => staffAction('prev').catch(()=>{}));
+    on('#repeatBtn', 'click', () => {
       if (!state.place) return;
-      // re-render and re-notify visually by forcing a small pulse
       renderPlace();
-      toast(state.lang === 'ar' ? `الرقم الحالي: ${fmtNum(state.place.current||0)}` : `Now serving: ${fmtNum(state.place.current||0)}`);
-      // bump updatedAt locally in UI only; actual clients are already in sync
+      toast(state.lang === 'ar' ? ('الرقم الحالي: ' + fmtNum(state.place.current||0)) : ('Now serving: ' + fmtNum(state.place.current||0)));
       playBeep();
     });
-    $('#resetBtn').addEventListener('click', async () => {
+    on('#resetBtn', 'click', async () => {
       if (!confirm(t('confirm.reset'))) return;
       try {
         await staffAction('reset');
-        // reset local ticket for this place on this device too
         if (state.place) {
           state.myTicket = null;
           state.notifiedNear = false;
@@ -1170,33 +1219,14 @@
     });
 
     // copy/share
-    $('#copyPlaceLinkBtn').addEventListener('click', async () => {
-      if (!state.place) return;
-      await copyText(placeUrl(state.place.code));
-      toast(t('msg.copied'));
-    });
-    $('#copyLinkBtn2').addEventListener('click', async () => {
-      if (!state.place) return;
-      await copyText(placeUrl(state.place.code));
-      toast(t('msg.copied'));
-    });
-    $('#copyStaffLinkBtn').addEventListener('click', async () => {
-      if (!state.place || !state.staffToken) { toast(t('err.pin')); return; }
-      await copyText(staffLinkForPlace(state.place));
-      toast(t('msg.copied'));
-    });
-    $('#downloadQrBtn').addEventListener('click', () => {
-      if (!state.place) return;
-      downloadQr($('#qrCanvas'), `hi-${state.place.code}`);
-    });
+    on('#copyPlaceLinkBtn', 'click', async () => { if (!state.place) return; await copyText(placeUrl(state.place.code)); toast(t('msg.copied')); });
+    on('#copyLinkBtn2', 'click', async () => { if (!state.place) return; await copyText(placeUrl(state.place.code)); toast(t('msg.copied')); });
+    on('#copyStaffLinkBtn', 'click', async () => { if (!state.place || !state.staffToken) { toast(t('err.pin')); return; } await copyText(staffLinkForPlace(state.place)); toast(t('msg.copied')); });
+    on('#downloadQrBtn', 'click', () => { if (!state.place) return; downloadQr($('#qrCanvas'), 'hi-' + state.place.code); });
 
-    // edit name locally (display-only for now)
-    $('#editNameBtn').addEventListener('click', () => {
-      const box = $('#placeNameEdit');
-      box.hidden = !box.hidden;
-      if (!box.hidden) $('#placeNameInput').focus();
-    });
-    $('#saveNameBtn').addEventListener('click', () => {
+    // edit name
+    on('#editNameBtn', 'click', () => { const box = $('#placeNameEdit'); if(!box) return; box.hidden = !box.hidden; if (!box.hidden) { const i=$('#placeNameInput'); if(i) i.focus(); } });
+    on('#saveNameBtn', 'click', () => {
       if (!state.place) return;
       const name = ($('#placeNameInput').value || '').trim().slice(0, 60);
       if (!name) return;
@@ -1204,50 +1234,73 @@
       saveLocalPlace(state.place.code, { name });
       $('#placeNameEdit').hidden = true;
       renderPlace();
+      renderRecent();
       toast(t('msg.nameSaved'));
     });
-    $('#placeNameInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#saveNameBtn').click(); } });
+    on('#placeNameInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); const b=$('#saveNameBtn'); if(b) b.click(); } });
 
     // mode switch
     $$('.mode-btn').forEach(btn => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
 
     // local clear
-    $('#clearLocalBtn').addEventListener('click', resetLocal);
-    $('#footerClearBtn').addEventListener('click', resetLocal);
+    on('#clearLocalBtn', 'click', resetLocal);
+    on('#menuClearLocal', 'click', () => { closeMenus(); resetLocal(); });
 
     // QR generator
-    $('#genQrBtn').addEventListener('click', () => {
-      const val = ($('#qrInput').value || '').trim();
-      if (!val) return;
-      renderQrInto($('#qrGenCanvas'), val);
+    on('#genQrBtn', 'click', () => { const v = ($('#qrInput') && $('#qrInput').value || '').trim(); if (!v) return; renderQrInto($('#qrGenCanvas'), v); });
+    on('#qrInput', 'input', () => { const v = ($('#qrInput') && $('#qrInput').value || '').trim(); if (v) renderQrInto($('#qrGenCanvas'), v); });
+    on('#genQrForPlaceBtn', 'click', () => {
+      if (state.place) { $('#qrInput').value = placeUrl(state.place.code); renderQrInto($('#qrGenCanvas'), placeUrl(state.place.code)); }
+      else { const v = window.location.origin + '/p/23'; $('#qrInput').value = v; renderQrInto($('#qrGenCanvas'), v); }
     });
-    $('#qrInput').addEventListener('input', () => {
-      const val = ($('#qrInput').value || '').trim();
-      if (val) renderQrInto($('#qrGenCanvas'), val);
-    });
-    $('#genQrForPlaceBtn').addEventListener('click', () => {
-      if (state.place) {
-        $('#qrInput').value = placeUrl(state.place.code);
-        renderQrInto($('#qrGenCanvas'), placeUrl(state.place.code));
-      } else {
-        $('#qrInput').value = window.location.origin + '/p/23';
-        renderQrInto($('#qrGenCanvas'), $('#qrInput').value);
-      }
-    });
-    $('#downloadQrGenBtn').addEventListener('click', () => downloadQr($('#qrGenCanvas'), 'hi-qr'));
+    on('#downloadQrGenBtn', 'click', () => downloadQr($('#qrGenCanvas'), 'hi-qr'));
 
-    // nav back buttons
-    $('#backHome').addEventListener('click', () => navigate('#/'));
-    $('#backHome2').addEventListener('click', () => navigate('#/'));
+    // nav
+    on('#backHome', 'click', () => navigate('#/'));
+    on('#mobileBackBtn', 'click', () => { if (state.route && state.route.name === 'home') { window.scrollTo({top:0,behavior:'smooth'}); return; } navigate('#/'); });
+    $$('.rail-btn[data-route="home"]').forEach(b => b.addEventListener('click', () => navigate('#/')));
+    $$('.rail-btn[data-route="qr"]').forEach(b => b.addEventListener('click', () => navigate('#/qr')));
+    on('#railPlaceBtn', 'click', () => { if (state.place) navigate('#/p/' + encodeURIComponent(state.place.code)); else toast(state.lang==='ar'?'افتح مكاناً أولاً':'Open a place first'); });
+
+    // top/menu actions
+    on('#topMenuBtn', 'click', (e) => { e.stopPropagation(); toggleMenu(); });
+    on('#menuToggle', 'click', (e) => { e.stopPropagation(); toggleMenu(); });
+    on('#mobileMenuBtn', 'click', (e) => { e.stopPropagation(); toggleMenu(); });
+    document.addEventListener('click', (e) => {
+      const menu = $('#topMenu'); const btn = $('#topMenuBtn'); const mb = $('#menuToggle'); const mmb = $('#mobileMenuBtn');
+      if (!menu || menu.hidden) return;
+      if (menu.contains(e.target) || (btn && btn.contains(e.target)) || (mb && mb.contains(e.target)) || (mmb && mmb.contains(e.target))) return;
+      closeMenus();
+    });
+    on('#menuCopyLink', 'click', async () => { closeMenus(); if (!state.place) { await copyText(window.location.href); } else { await copyText(placeUrl(state.place.code)); } toast(t('msg.copied')); });
+    on('#menuCopyCode', 'click', async () => { closeMenus(); if (!state.place) return; await copyText(state.place.code); toast(t('msg.copied')); });
+    on('#menuToggleTheme', 'click', () => { closeMenus(); toggleTheme(); });
+    on('#menuToggleLang', 'click', () => { closeMenus(); applyLang(state.lang === 'ar' ? 'en' : 'ar'); });
+
+    // side tabs
+    $$('.side-tab').forEach(tab => tab.addEventListener('click', () => {
+      $$('.side-tab').forEach(x => x.classList.remove('active'));
+      tab.classList.add('active');
+      const filter = tab.dataset.filter;
+      const items = getRecentPlaces().filter(it => filter !== 'owned' || (loadLocalPlace(it.code) || {}).staffToken);
+      const list = $('#recentList');
+      if (!list) return;
+      list.innerHTML = '';
+      for (const item of items) {
+        const a = document.createElement('a');
+        a.className = 'place-item' + ((state.place && state.place.code === item.code) ? ' active' : '');
+        a.href = '#/p/' + encodeURIComponent(item.code);
+        const initial = (item.name || '#').trim().slice(0,1).toUpperCase();
+        a.innerHTML = '<div class="place-item-avatar">' + escapeHtml(initial) + '</div><div class="place-item-body"><div class="place-item-top"><span class="place-item-name">' + escapeHtml(item.name || t('place.defaultName')) + '</span><span class="place-item-code">' + escapeHtml(item.code) + '</span></div><div class="place-item-sub">' + escapeHtml(typeLabel(item.type)) + '</div></div>';
+        list.appendChild(a);
+      }
+      const sideEmpty = $('#sideEmpty'); if (sideEmpty) sideEmpty.style.display = items.length ? 'none' : 'flex';
+    }));
 
     window.addEventListener('hashchange', handleRoute);
 
-    // resume audio context on first gesture (for beep reliability)
     const unlockAudio = () => {
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) { const c = new Ctx(); c.resume().finally(()=>c.close().catch(()=>{})); }
-      } catch {}
+      try { const Ctx = window.AudioContext || window.webkitAudioContext; if (Ctx) { const c = new Ctx(); c.resume().finally(()=>c.close().catch(()=>{})); } } catch {}
       document.removeEventListener('click', unlockAudio);
       document.removeEventListener('touchstart', unlockAudio);
     };
@@ -1256,14 +1309,94 @@
   }
 
   // ---------------- init ----------------
+  function applyTheme(theme, persist=true) {
+    const t = theme === 'dark' ? 'dark' : 'light';
+    state.theme = t;
+    document.documentElement.dataset.theme = t;
+    const meta = document.getElementById('metaThemeColor');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#111b21' : '#f0f2f5');
+    if (persist) localStorage.setItem('hi_theme', t);
+  }
+
+  function toggleTheme() {
+    applyTheme(state.theme === 'dark' ? 'light' : 'dark', true);
+  }
+
+  function hideSplash() {
+    const splash = document.getElementById('splash');
+    if (!splash) return;
+    splash.classList.add('hide');
+    setTimeout(() => { splash.style.display = 'none'; }, 450);
+  }
+
+  function setActiveNav(name) {
+    $('.rail-btn[data-nav]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.nav === name);
+    });
+  }
+
+  function updateTopbar() {
+    const route = state.route || parseRoute();
+    const eyebrow = $('#mainEyebrow');
+    const title = $('#mainTitle');
+    const live = $('#liveBadge');
+    if (route.name === 'place' && state.place) {
+      if (eyebrow) eyebrow.textContent = t('place.eyebrow');
+      if (title) title.textContent = state.place.name || t('place.defaultName');
+      if (live) live.hidden = false;
+    } else if (route.name === 'qr') {
+      if (eyebrow) eyebrow.textContent = 'hi.com.ly';
+      if (title) title.textContent = t('qrgen.title');
+      if (live) live.hidden = true;
+    } else {
+      if (eyebrow) eyebrow.textContent = 'hi.com.ly';
+      if (title) title.textContent = t('main.title');
+      if (live) live.hidden = true;
+    }
+  }
+
+  function closeMenus() {
+    const m = $('#topMenu');
+    if (m) m.hidden = true;
+    const b = $('#topMenuBtn');
+    if (b) b.setAttribute('aria-expanded', 'false');
+    const mb = $('#menuToggle');
+    if (mb) mb.setAttribute('aria-expanded', 'false');
+  }
+
+  function toggleMenu() {
+    const m = $('#topMenu');
+    if (!m) return;
+    const willOpen = m.hidden;
+    closeMenus();
+    m.hidden = !willOpen;
+    const b = $('#topMenuBtn');
+    if (b) b.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    const mb = $('#menuToggle');
+    if (mb) mb.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  }
+
+  function registerSW() {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  }
+
   function init() {
+    state.theme = localStorage.getItem('hi_theme') || 'light';
     bind();
+    applyTheme(state.theme, false);
     applyLang(state.lang);
-    // default QR generator content
-    $('#qrInput').value = 'https://hi.com.ly';
+    const qrInput = $('#qrInput');
+    if (qrInput) qrInput.value = 'https://hi.com.ly';
     renderQrInto($('#qrGenCanvas'), 'https://hi.com.ly');
     renderRecent();
     handleRoute();
+    registerSW();
+    setTimeout(hideSplash, 700);
+    setTimeout(hideSplash, 2200);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

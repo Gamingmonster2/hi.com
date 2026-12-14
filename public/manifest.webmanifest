@@ -1,0 +1,20 @@
+{
+  "name": "hi.com.ly - Queue",
+  "short_name": "hi queue",
+  "description": "Simple queue and waiting number system for clinics, shops, and services.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#111b21",
+  "theme_color": "#1f6a54",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
