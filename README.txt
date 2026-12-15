@@ -38,4 +38,4 @@ hi-queue
 - مسح بيانات هذا الجهاز يحذف IndexedDB ونسخة localStorage.
 - `/api/health` يعطي حالة التشغيل ونوع التخزين ومدة الاحتفاظ.
 - `public/audio/ar/` يحتوي أصول صوتية عربية جاهزة للنداء الرقمي (Groq Orpheus / canopylabs-orpheus-arabic-saudi / abdullah): `n-1.wav` ... `n-50.wav` ينطق كل منها «رقم N، دورك الآن.» (الصيغة العامة: دورك الآن فقط؛ لا مكتب/استعلامات). الموقع يشغّل الملف عند الدور أو إعادة النداء، ويرجع إلى تنبيه بسيط إذا الملف غير موجود.
-- لتوليد/تحديث الأصول: ضع `GROQ_API_KEY` مؤقتًا في البيئة ثم شغّل `node scripts/generate-ar-number-audio.mjs` (يدعم `START_N`/`END_N`/`DELAY_MS`). لا تكتب المفتاح في المستودع.
+- لتوليد/تحديث الأصول: ضع `GROQ_API_KEY` مؤقتًا في البيئة ثم شغّل `node scripts/generate-ar-number-audio.mjs` (يدعم `START_N`/`END_N`/`DELAY_MS`/`OUT_DIR`). لا تكتب المفتاح في المستودع.
