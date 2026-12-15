@@ -583,8 +583,14 @@ html[data-theme="dark"][data-place-type="government"] { --accent:#7fb0cf; --acce
 /* Feedback / bug report */
 .panel-feedback { margin-top: 18px; }
 .panel-video { margin-top: 18px; }
-.video-frame { display: flex; justify-content: center; }
-.tutorial-video { width: 100%; max-width: 360px; aspect-ratio: 9 / 16; border-radius: 16px; background: #000; display: block; }
+.video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.video-card { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.video-card figcaption { font-size: 13px; font-weight: 700; color: var(--ink-muted); }
+.tutorial-video { width: 100%; max-width: 320px; aspect-ratio: 9 / 16; border-radius: 16px; background: #000; display: block; }
+@media (max-width: 680px) {
+  .video-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .video-card { flex: 0 0 78%; scroll-snap-align: start; }
+}
 .feedback-form { display: flex; flex-direction: column; gap: 8px; }
 .feedback-row { display: flex; flex-direction: column; gap: 6px; }
 .feedback-message { resize: vertical; min-height: 110px; }
