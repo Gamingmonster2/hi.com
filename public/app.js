@@ -89,6 +89,7 @@
       'staff.title': 'لوحة التحكم',
       'staff.locked': 'مقفلة',
       'staff.unlocked': 'مفتوحة',
+      'staff.show': 'لوحة الموظف',
       'staff.lockText': 'أدخل رمز PIN للتحكم في الأرقام (يظهر عند إنشاء الصفحة).',
       'staff.unlock': 'فتح',
       'staff.current': 'الرقم الحالي',
@@ -248,6 +249,7 @@
       'staff.title': 'Control panel',
       'staff.locked': 'Locked',
       'staff.unlocked': 'Unlocked',
+      'staff.show': 'Staff panel',
       'staff.lockText': 'Enter the PIN to control the queue (shown when the page was created).',
       'staff.unlock': 'Unlock',
       'staff.current': 'Current number',
@@ -675,12 +677,15 @@
     state.notifiedNear = false;
     state.notifiedTurn = false;
     state.autoTicketAttempted = '';
+    const fromQr = Boolean(state.route && state.route.auto);
     // load local
     const local = loadLocalPlace(code) || {};
     state.staffToken = local.staffToken || null;
     const freshTicket = Number(local.myTicket) > 0 && Date.now() - (local.savedAt || 0) < DAY_MS;
     state.myTicket = freshTicket ? Number(local.myTicket) : null;
     if (!freshTicket && Number(local.myTicket) > 0) saveLocalPlace(code, { myTicket: null });
+    // Ordinary customers get a clean page: their number and status only.
+    applyCustomerView(!state.staffToken && (fromQr || Number(state.myTicket) > 0));
 
     // If opened via a staff link/QR, store token locally and clean URL.
     if (state.route && state.route.staffToken) {
@@ -747,7 +752,20 @@
     if (lock) lock.hidden = unlocked;
     if (lockBtn) lockBtn.textContent = t(unlocked ? 'staff.unlocked' : 'staff.locked');
     if (editBtn) editBtn.hidden = !unlocked;
-    if (unlocked) updateStaffLink();
+    if (unlocked) {
+      applyCustomerView(false);
+      updateStaffLink();
+    }
+  }
+
+  // The customer page hides the owner/staff/share/tools panels.
+  // A small "staff panel" button lets an owner reveal them on the same phone.
+  function applyCustomerView(on) {
+    const view = $('#view-place');
+    const clean = Boolean(on);
+    if (view) view.classList.toggle('customer-view', clean);
+    const btn = $('#showStaffBtn');
+    if (btn) btn.hidden = !clean;
   }
 
   function staffLinkForPlace(p) {
@@ -1405,6 +1423,11 @@
 
     on('#takeNumberBtn', 'click', takeNumber);
     on('#enableNotifyBtn', 'click', enableNotifications);
+    on('#showStaffBtn', 'click', () => {
+      applyCustomerView(false);
+      const staff = $('#staffLock') || $('#staffControls');
+      if (staff) staff.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
 
     on('#unlockBtn', 'click', unlockStaff);
     on('#pinInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); unlockStaff(); } });
@@ -1577,7 +1600,7 @@
   }
 
   function setActiveNav(name) {
-    $('.rail-btn[data-nav]').forEach(btn => {
+    $$('.rail-btn[data-nav]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.nav === name);
     });
   }

@@ -97,23 +97,6 @@ html[dir="rtl"] .splash-bar-fill { animation-name: splashloadRtl; }
   .app-shell.show-side .side-panel { display: flex; position: fixed; top:0; bottom:0; inset-inline-start:72px; width:min(360px, calc(100vw - 72px)); z-index: 40; box-shadow: var(--shadow); }
   .app-shell.show-side .main { display: none; }
 }
-@media (max-width: 680px) {
-  .app-shell { grid-template-columns: 1fr; padding-bottom: 72px; }
-  .rail {
-    position: fixed; bottom: 0; left: 0; right: 0; top: auto;
-    width: auto; height: 72px; flex-direction: row; justify-content: space-around;
-    border-top: 1px solid var(--line); border-inline-end: 0; z-index: 50;
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-  }
-  .rail-brand { display: none; }
-  .rail-nav, .rail-bottom { flex-direction: row; gap: 4px; margin: 0; }
-  .rail-bottom { margin-top: 0; }
-  .rail-btn { width: 56px; height: 52px; }
-  .rail-label { display: none; }
-  .side-panel { display: none !important; }
-  .main { min-width: 0; }
-}
-
 /* Rail */
 .rail {
   background: var(--rail-bg);
@@ -499,3 +482,42 @@ html[data-theme="dark"][data-place-type="government"] { --accent:#7fb0cf; --acce
   .control-grid { grid-template-columns: 1fr; }
   .pin-row { flex-direction: column; }
 }
+
+/* Phone layout must come last so it wins over the desktop rules above. */
+@media (max-width: 680px) {
+  .app-shell { grid-template-columns: 1fr; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .rail {
+    position: fixed; bottom: 0; left: 0; right: 0; top: auto;
+    width: auto; height: auto; min-height: 64px; flex-direction: row; justify-content: space-around;
+    border-top: 1px solid var(--line); border-inline-end: 0; z-index: 50;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    gap: 0;
+  }
+  .rail-brand { display: none; }
+  .rail-nav, .rail-bottom { flex-direction: row; gap: 2px; margin: 0; }
+  .rail-bottom { margin-top: 0; }
+  .rail-btn { width: 52px; min-height: 48px; height: auto; padding: 6px; }
+  .rail-label { display: none; }
+  .side-panel { display: none !important; }
+  .main { min-width: 0; }
+  .toast-wrap { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .content-wrap { padding: 14px; }
+  .code-input-wrap { flex-direction: row; }
+  .code-input { font-size: 22px; min-width: 0; }
+  .join-form .btn, .code-input-wrap .btn { white-space: nowrap; }
+  .place-grid, .share-grid, .qrgen-grid, .tools-grid { grid-template-columns: 1fr; }
+  .now-number { font-size: clamp(72px, 26vw, 120px); }
+  .my-ticket-number { font-size: 64px; }
+  .share-link-row { flex-direction: column; }
+  .control-grid { grid-template-columns: 1fr; }
+  .pin-row { flex-direction: column; }
+}
+
+/* Customer view: show only the number, ticket and status. */
+.customer-view .panel-staff,
+.customer-view .panel-share,
+.customer-view .panel-tools,
+.customer-view .place-top { display: none !important; }
+.customer-view .place-grid { grid-template-columns: 1fr; }
+.customer-view .place-header { margin-bottom: 10px; }
+.staff-reveal { margin-top: 14px; }

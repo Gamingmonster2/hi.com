@@ -14,4 +14,4 @@ class_name = "QueueRoom"
 
 [[migrations]]
 tag = "v1"
-new_classes = ["QueueRoom"]
+new_sqlite_classes = ["QueueRoom"]
