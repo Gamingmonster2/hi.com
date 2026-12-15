@@ -560,6 +560,8 @@ html[data-theme="dark"][data-place-type="government"] { --accent:#7fb0cf; --acce
 .staff-requests-title { font-size: 13px; font-weight: 700; margin: 0 0 8px; color: var(--ink-muted); }
 .staff-request { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .staff-request:first-child { border-top: 0; }
+.staff-request-time { color: var(--ink-faint); font-size: 12px; font-family: "DM Sans", sans-serif; direction: ltr; }
+.staff-issued-item.cancelled { text-decoration: line-through; opacity: .55; }
 .staff-issued-item { display: flex; gap: 10px; align-items: center; padding: 6px 0; font-size: 14px; color: var(--ink-muted); }
 .staff-issued-item.active { color: var(--accent); font-weight: 700; }
 .staff-issued-num { min-width: 32px; font-weight: 700; }

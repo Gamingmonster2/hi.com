@@ -16,19 +16,37 @@ function json(data, status = 200) {
 }
 
 function publicPlace(p) {
+  const current = p.current || 0;
+  const cancelled = Array.isArray(p.cancelled) ? p.cancelled.map(Number) : [];
+  const cancelledAhead = cancelled.filter(n => n > current).length;
   return {
     code: p.code,
     name: p.name,
     type: p.type || 'other',
-    current: p.current || 0,
+    current,
     lastIssued: p.lastIssued || 0,
-    waiting: Math.max(0, (p.lastIssued || 0) - (p.current || 0)),
+    waiting: Math.max(0, (p.lastIssued || 0) - current - cancelledAhead),
     updatedAt: p.updatedAt || 0,
     recallSeq: p.recallSeq || 0,
     recallNumber: p.recallNumber || 0,
     recallAt: p.recallAt || 0,
+    cancelSeq: p.cancelSeq || 0,
+    cancellations: Array.isArray(p.cancellations) ? p.cancellations : [],
+    cancelled: cancelled,
     requests: Array.isArray(p.requests) ? p.requests : [],
   };
+}
+
+// Move to the next number that was not cancelled. Returns false when there
+// is nothing left to call, so the current number never jumps to a cancelled one.
+function advanceCurrent(p) {
+  const cancelled = new Set((Array.isArray(p.cancelled) ? p.cancelled : []).map(Number));
+  let n = p.current || 0;
+  while (n < (p.lastIssued || 0)) {
+    n += 1;
+    if (!cancelled.has(n)) { p.current = n; return true; }
+  }
+  return false;
 }
 
 function authorized(p, body) {
@@ -156,7 +174,8 @@ export class QueueRoom {
         if (clientKey && body && body.forceNew) delete p.clientTickets[clientKey];
         if (clientKey && p.clientTickets[clientKey]) {
           const ticket = p.clientTickets[clientKey];
-          if (ticket <= (p.lastIssued || 0)) {
+          const cancelled = (Array.isArray(p.cancelled) ? p.cancelled : []).map(Number);
+          if (ticket <= (p.lastIssued || 0) && !cancelled.includes(ticket)) {
             return json({ ticket, place: publicPlace(p), reused: true });
           }
           delete p.clientTickets[clientKey];
@@ -197,6 +216,36 @@ export class QueueRoom {
         return json({ ok: true, ticket });
       }
 
+      // A customer cancels only their own number: no staff token is needed,
+      // but the clientKey must match the ticket that was issued to this device.
+      if (request.method === 'POST' && path === '/cancel') {
+        const p = await this.load();
+        if (!p) return json({ error: 'not_found' }, 404);
+        const body = await readBody(request).catch(() => ({}));
+        const clientKey = String((body && body.clientKey) || '').slice(0, 80);
+        const ticket = Number(body && body.ticket);
+        if (!Number.isFinite(ticket) || ticket <= 0 || ticket > (p.lastIssued || 0)) {
+          return json({ error: 'bad_ticket' }, 400);
+        }
+        const ownerTicket = Number((p.clientTickets || {})[clientKey]);
+        if (!clientKey || ownerTicket !== ticket) {
+          return json({ error: 'not_your_ticket' }, 403);
+        }
+        p.cancelled = (Array.isArray(p.cancelled) ? p.cancelled : []).map(Number);
+        p.cancellations = Array.isArray(p.cancellations) ? p.cancellations : [];
+        delete p.clientTickets[clientKey];
+        if (!p.cancelled.includes(ticket)) {
+          p.cancelled.push(ticket);
+          if (p.cancelled.length > 200) p.cancelled.splice(0, p.cancelled.length - 200);
+          p.cancellations.unshift({ ticket, at: Date.now() });
+          if (p.cancellations.length > 20) p.cancellations.length = 20;
+          p.cancelSeq = (p.cancelSeq || 0) + 1;
+        }
+        p.requests = (Array.isArray(p.requests) ? p.requests : []).filter(r => Number(r.ticket) !== ticket);
+        await this.save(p);
+        return json({ ok: true, ticket, place: publicPlace(p) });
+      }
+
       if (request.method === 'POST' && path === '/dismiss') {
         const p = await this.load();
         if (!p) return json({ error: 'not_found' }, 404);
@@ -219,7 +268,7 @@ export class QueueRoom {
 
         const action = actionMatch[1];
         if (action === 'next') {
-          if (p.current < p.lastIssued) p.current += 1;
+          advanceCurrent(p);
           p.requests = (Array.isArray(p.requests) ? p.requests : []).filter(r => Number(r.ticket) > p.current);
         } else if (action === 'prev') {
           if (p.current > 0) p.current -= 1;
@@ -233,12 +282,18 @@ export class QueueRoom {
           p.current = 0;
           p.lastIssued = 0;
           p.requests = [];
+          p.cancelled = [];
+          p.cancellations = [];
           p.recallSeq = 0;
           p.recallNumber = 0;
           p.recallAt = 0;
+          // cancelSeq keeps increasing so devices never mistake a reset for a new cancellation.
         } else if (action === 'set') {
           const n = Number(body.current);
-          if (Number.isFinite(n) && n >= 0 && n <= 9999) p.current = Math.min(Math.floor(n), p.lastIssued);
+          if (Number.isFinite(n) && n >= 0 && n <= 9999) {
+            p.current = Math.min(Math.floor(n), p.lastIssued);
+            advanceCurrent(p);
+          }
         }
         await this.save(p);
         return json(publicPlace(p));

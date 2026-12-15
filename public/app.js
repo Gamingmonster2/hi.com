@@ -87,6 +87,7 @@
       'display.missed': 'فاتك الدور',
       'display.newNumber': 'خذ رقم جديد',
       'display.reportMissed': 'أبلغ الموظف',
+      'display.cancelTicket': 'إلغاء حجزي',
       'display.enableNotify': 'تنبيه اختياري عند اقتراب دورك',
       'display.notifyEnabled': 'التنبيه مفعّل',
       'display.notifyNote': 'سننبّهك داخل الصفحة عندما يقترب دورك. أبقِ الصفحة مفتوحة أثناء الانتظار.',
@@ -99,6 +100,8 @@
       'staff.show': 'لوحة الموظف',
       'staff.requests': 'طلبات الزبائن',
       'staff.requestItem': 'الرقم {n} فاته الدور ويطلب الدخول',
+      'staff.cancellations': 'إلغاءات الزبائن',
+      'staff.cancelItem': 'ألغى الزبون الرقم {n}',
       'staff.requestDone': 'تم',
       'staff.issuedTitle': 'أرقام أصدرتها',
       'staff.callNow': 'نادِ الرقم {n} الآن',
@@ -156,6 +159,8 @@
       'msg.autoTicket': 'تم أخذ رقمك تلقائياً. أنت الآن تنتظر.',
       'msg.reset': 'تم تصفير الطابور.',
       'msg.reported': 'تم إبلاغ الموظف.',
+      'msg.cancelled': 'تم إلغاء رقمك.',
+      'msg.cancelFail': 'تعذر إلغاء الرقم. حاول مرة أخرى.',
       'msg.reportFail': 'تعذر إبلاغ الموظف. حاول مرة أخرى.',
       'msg.recall': 'تم إعادة النداء.',
       'msg.newNumber': 'تم أخذ رقم جديد.',
@@ -185,6 +190,7 @@
       'call.staffBannerName': 'دور {name} — الرقم {n}',
       'notify.turnBody': 'رقم {n} في {place}. توجه الآن.',
       'confirm.reset': 'هل تريد تصفير طابور اليوم؟ سيتم حذف الأرقام الحالية.',
+      'confirm.cancelTicket': 'هل تريد إلغاء رقمك؟ سيخرج من الطابور.',
       'confirm.clearLocal': 'هل تريد مسح البيانات المحلية من هذا المتصفح؟',
       'place.defaultName': 'مكان بدون اسم',
       'place.notSet': '—'
@@ -272,6 +278,7 @@
       'display.missed': 'You missed your turn',
       'display.newNumber': 'Take a new number',
       'display.reportMissed': 'Tell the staff',
+      'display.cancelTicket': 'Cancel my number',
       'display.enableNotify': 'Optional alert when your turn is near',
       'display.notifyEnabled': 'Notifications enabled',
       'display.notifyNote': 'We will alert you inside this page when your turn is near. Keep it open while you wait.',
@@ -284,6 +291,8 @@
       'staff.show': 'Staff panel',
       'staff.requests': 'Customer requests',
       'staff.requestItem': 'Number {n} missed the turn and asks to enter',
+      'staff.cancellations': 'Customer cancellations',
+      'staff.cancelItem': 'Customer cancelled number {n}',
       'staff.requestDone': 'Done',
       'staff.issuedTitle': 'Numbers you issued',
       'staff.callNow': 'Call number {n} now',
@@ -341,6 +350,8 @@
       'msg.autoTicket': 'Your number was taken automatically. You are now waiting.',
       'msg.reset': 'The queue was reset.',
       'msg.reported': 'The staff was notified.',
+      'msg.cancelled': 'Your number was cancelled.',
+      'msg.cancelFail': 'Could not cancel the number. Try again.',
       'msg.reportFail': 'Could not notify the staff. Try again.',
       'msg.recall': 'The number was called again.',
       'msg.newNumber': 'A new number was taken.',
@@ -370,6 +381,7 @@
       'call.staffBannerName': '{name} is up — number {n}',
       'notify.turnBody': 'Number {n} at {place}. Please go now.',
       'confirm.reset': 'Reset today\'s queue? Current numbers will be cleared.',
+      'confirm.cancelTicket': 'Cancel your number? You will leave the queue.',
       'confirm.clearLocal': 'Clear local data from this browser?',
       'place.defaultName': 'Unnamed place',
       'place.notSet': '—'
@@ -890,6 +902,16 @@
       cacheDelete(autoKey(p.code));
       clearLocalField(p.code, 'myTicket');
     }
+    // The customer (or someone else) cancelled this number: stop showing it.
+    const cancelledNow = Array.isArray(p.cancelled) ? p.cancelled.map(Number) : [];
+    if (state.myTicket && cancelledNow.includes(Number(state.myTicket))) {
+      state.myTicket = null;
+      state.notifiedNear = false;
+      state.notifiedTurn = false;
+      state.autoTicketAttempted = '';
+      cacheDelete(autoKey(p.code));
+      clearLocalField(p.code, 'myTicket');
+    }
     $('#currentNumber').textContent = displayNum(p.current || 0);
     $('#nowHint').textContent = (Number(p.current) > 0) ? t('display.nowHintActive') : t('display.nowHint');
     $('#statLast').textContent = fmtNum(p.lastIssued || 0);
@@ -916,6 +938,7 @@
     }
 
     renderStaffRequests(p);
+    renderStaffCancellations(p);
     renderStaffIssued();
     updateTicketUI();
   }
@@ -930,6 +953,21 @@
     list.innerHTML = items.map(r =>
       `<div class="staff-request"><span>${escapeHtml(t('staff.requestItem', { n: fmtNum(r.ticket) }))}</span><button class="btn btn-soft btn-sm" type="button" data-request-id="${escapeHtml(r.id)}">${escapeHtml(t('staff.requestDone'))}</button></div>`
     ).join('');
+  }
+
+  // Customers who cancelled their number. Visible only on the staff panel.
+  function renderStaffCancellations(p) {
+    const wrap = $('#staffCancellations');
+    const list = $('#staffCancellationsList');
+    if (!wrap || !list) return;
+    const items = Array.isArray(p && p.cancellations) ? p.cancellations : [];
+    if (!state.staffToken || !items.length) { wrap.hidden = true; list.innerHTML = ''; return; }
+    wrap.hidden = false;
+    list.innerHTML = items.slice(0, 10).map(c => {
+      let time = '';
+      try { time = new Date(Number(c.at) || 0).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); } catch {}
+      return `<div class="staff-request"><span>${escapeHtml(t('staff.cancelItem', { n: fmtNum(c.ticket) }))}</span><span class="staff-request-time">${escapeHtml(time)}</span></div>`;
+    }).join('');
   }
 
   function setLiveStatus(status) {
@@ -1260,8 +1298,9 @@
     if (!items.length) { wrap.hidden = true; list.innerHTML = ''; return; }
     wrap.hidden = false;
     const cur = Number(state.place.current || 0);
+    const cancelled = new Set((Array.isArray(state.place.cancelled) ? state.place.cancelled : []).map(Number));
     list.innerHTML = items.map(it =>
-      `<div class="staff-issued-item${Number(it.ticket) === cur ? ' active' : ''}"><span class="staff-issued-num">${fmtNum(it.ticket)}</span><span class="staff-issued-label">${escapeHtml(it.label || '')}</span></div>`
+      `<div class="staff-issued-item${Number(it.ticket) === cur ? ' active' : ''}${cancelled.has(Number(it.ticket)) ? ' cancelled' : ''}"><span class="staff-issued-num">${fmtNum(it.ticket)}</span><span class="staff-issued-label">${escapeHtml(it.label || '')}</span></div>`
     ).join('');
   }
 
@@ -1459,6 +1498,40 @@
     } catch {
       if (btn) btn.disabled = false;
       toast(t('msg.reportFail'));
+    }
+  }
+
+  // The customer cancels their own number. The server accepts it only when the
+  // device clientKey owns the ticket, so no staff token is needed or exposed.
+  async function cancelMyTicket() {
+    const p = state.place;
+    const my = Number(state.myTicket) || 0;
+    if (!p || !my) return;
+    if (!confirm(t('confirm.cancelTicket'))) return;
+    const btn = $('#cancelTicketBtn');
+    if (btn) btn.disabled = true;
+    try {
+      const data = await api(`/api/places/${encodeURIComponent(p.code)}/cancel`, {
+        method: 'POST',
+        body: JSON.stringify({ clientKey: clientKey(p.code), ticket: my }),
+      });
+      state.myTicket = null;
+      state.notifiedNear = false;
+      state.notifiedTurn = false;
+      state.autoTicketAttempted = '';
+      cacheDelete(autoKey(p.code));
+      clearLocalField(p.code, 'myTicket');
+      if (data && data.place) {
+        state.place = data.place;
+        renderLiveUpdate(data.place);
+      } else {
+        updateTicketUI();
+      }
+      toast(t('msg.cancelled'));
+    } catch {
+      toast(t('msg.cancelFail'));
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
 
@@ -1722,6 +1795,7 @@
     on('#enableNotifyBtn', 'click', enableNotifications);
     on('#newNumberBtn', 'click', () => takeNumber(true));
     on('#reportMissedBtn', 'click', reportMissedTurn);
+    on('#cancelTicketBtn', 'click', cancelMyTicket);
     on('#callBannerClose', 'click', () => { const b = $('#callBanner'); if (b) b.hidden = true; });
     on('#staffRequestsList', 'click', (e) => {
       const btn = e.target.closest('[data-request-id]');
