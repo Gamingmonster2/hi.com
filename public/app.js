@@ -1125,10 +1125,9 @@
   function notifyTurn(p, my) {
     if (state.notifiedTurn) return;
     state.notifiedTurn = true;
-    playLoudAlert();
+    playTurnAudio(my);
     vibrate([180, 70, 180, 70, 220]);
     flashTitle(t('notify.turnTitle'));
-    speakText(t('call.spoken', { n: fmtNum(my) }));
     const turnBody = t('notify.turnBody', { n: fmtNum(my), place: p.name || p.code });
     showSystemNotification(t('notify.turnTitle'), turnBody, `hi-${p.code}-turn`);
     toast(turnBody);
@@ -1169,15 +1168,38 @@
     } catch {}
   }
 
-  function speakText(text) {
+  // Professional number-call audio assets (Groq Orpheus, pre-generated in repo).
+  // Arabic now: /audio/ar/n-<n>.wav says "رقم <n>، دورك الآن." (numbers only).
+  // Falls back to the local beep when an asset is missing or playback is blocked.
+  function numberAudioUrl(n) {
+    const num = Number(n);
+    if (!Number.isFinite(num) || num <= 0) return '';
+    return `/audio/ar/n-${Math.floor(num)}.wav`;
+  }
+
+  function playTurnAudio(n) {
+    const url = numberAudioUrl(n);
+    if (!url) { playLoudAlert(); return; }
     try {
-      if (!('speechSynthesis' in window) || !text) return;
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = state.lang === 'ar' ? 'ar' : 'en';
-      u.rate = 0.9;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
-    } catch {}
+      if (state.turnAudio) {
+        try { state.turnAudio.pause(); state.turnAudio.currentTime = 0; } catch {}
+      }
+      const audio = new Audio(url);
+      state.turnAudio = audio;
+      audio.preload = 'auto';
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => { playLoudAlert(); });
+      }
+    } catch {
+      playLoudAlert();
+    }
+  }
+
+  function speakText(text) {
+    // Kept as a no-op fallback point: number calls use pre-generated audio assets.
+    // (Browser TTS is intentionally not used for number calls.)
+    try { void text; } catch {}
   }
 
   async function showSystemNotification(title, body, tag) {
@@ -1201,9 +1223,8 @@
     const mine = Number(state.myTicket) === n;
     const text = t(mine ? 'call.bannerMine' : 'call.banner', { n: fmtNum(n) });
     showCallBanner(text, mine ? 'mine' : 'call');
-    playLoudAlert();
+    playTurnAudio(n);
     vibrate([300, 120, 300, 120, 600]);
-    speakText(t('call.spoken', { n: fmtNum(n) }));
     showSystemNotification(text, t('call.spoken', { n: fmtNum(n) }), `hi-call-${p.code}`);
   }
 
@@ -1214,9 +1235,8 @@
     const entry = loadIssued(p.code).find(x => Number(x.ticket) === n);
     const text = entry && entry.label ? t('staff.callNowName', { name: entry.label, n: fmtNum(n) }) : t('staff.callNow', { n: fmtNum(n) });
     showCallBanner(text, 'mine');
-    playLoudAlert();
+    playTurnAudio(n);
     vibrate([250, 100, 250, 100, 400]);
-    speakText(t('call.spoken', { n: fmtNum(n) }));
     showSystemNotification(t('staff.callNow', { n: fmtNum(n) }), text, `hi-staff-${p.code}`);
   }
 

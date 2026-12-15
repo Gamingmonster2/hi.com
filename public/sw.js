@@ -40,6 +40,20 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  // Audio assets: cache once, serve locally while the page is open.
+  if (url.pathname.startsWith('/audio/')) {
+    e.respondWith(
+      caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
+        }
+        return res;
+      }))
+    );
+    return;
+  }
+
   // Static assets: network first so redeploys are visible immediately.
   if (ASSETS.indexOf(url.pathname) === -1) return;
   e.respondWith(
