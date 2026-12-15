@@ -168,6 +168,7 @@
               <button class="dropdown-item" role="menuitem" id="menuCopyCode" data-i18n="menu.copyCode">نسخ الكود</button>
               <button class="dropdown-item" role="menuitem" id="menuToggleTheme" data-i18n="menu.theme">تبديل المظهر (ليلي/نهاري)</button>
               <button class="dropdown-item" role="menuitem" id="menuToggleLang" data-i18n="menu.lang">English</button>
+              <button class="dropdown-item" role="menuitem" id="menuStaffEntry" data-i18n="menu.staff">دخول الموظف</button>
               <div class="dropdown-sep"></div>
               <button class="dropdown-item danger" role="menuitem" id="menuClearLocal" data-i18n="menu.clear">مسح بيانات هذا الجهاز</button>
             </div>
@@ -315,6 +316,12 @@
                 </div>
               </div>
 
+              <div class="call-banner" id="callBanner" hidden role="status" aria-live="assertive">
+                <span class="call-banner-icon" aria-hidden="true">🔔</span>
+                <span class="call-banner-text" id="callBannerText"></span>
+                <button class="call-banner-close" id="callBannerClose" type="button" aria-label="إغلاق">×</button>
+              </div>
+
               <div class="now-serving-card">
                 <p class="now-label" data-i18n="display.nowServing">الرقم الحالي</p>
                 <div class="now-number" id="currentNumber">0</div>
@@ -322,10 +329,13 @@
               </div>
 
               <div class="customer-action" id="customerAction">
+                <div class="issue-box" id="issueBox" hidden>
+                  <input class="text-input" id="issueLabelInput" type="text" maxlength="40" autocomplete="off" data-i18n-placeholder="display.issueLabel" placeholder="اسم أو وصف (اختياري)">
+                </div>
                 <button class="btn btn-primary btn-xl btn-full" id="takeNumberBtn" type="button">
-                  <span data-i18n="display.takeNumber">خذ رقم دور</span>
+                  <span id="takeNumberLabel" data-i18n="display.takeNumber">خذ رقم دور</span>
                 </button>
-                <p class="action-note" data-i18n="display.takeNote">اضغط مرة واحدة للحصول على رقمك. أمّا الرابط من QR فيأخذ الرقم تلقائياً.</p>
+                <p class="action-note" id="actionNote" data-i18n="display.takeNote">اضغط مرة واحدة للحصول على رقمك. أمّا الرابط من QR فيأخذ الرقم تلقائياً.</p>
               </div>
 
               <div class="my-ticket" id="myTicket" hidden>
@@ -336,6 +346,10 @@
                     <span class="status-pill waiting" id="myTicketPill" data-i18n="display.waiting">بانتظار دورك</span>
                   </div>
                   <p class="my-ticket-detail" id="myTicketDetail"></p>
+                  <div class="missed-actions" id="missedActions" hidden>
+                    <button class="btn btn-primary btn-full" id="newNumberBtn" type="button" data-i18n="display.newNumber">خذ رقم جديد</button>
+                    <button class="btn btn-soft btn-full" id="reportMissedBtn" type="button" data-i18n="display.reportMissed">أبلغ الموظف</button>
+                  </div>
                 </div>
                 <div class="ticket-actions">
                   <button class="btn btn-soft btn-full" id="enableNotifyBtn" type="button">
@@ -356,7 +370,6 @@
                   <span class="stat-label" data-i18n="display.waitingCount">بالانتظار</span>
                 </div>
               </div>
-              <button class="btn btn-soft btn-full staff-reveal" id="showStaffBtn" type="button" hidden data-i18n="staff.show">لوحة الموظف</button>
             </div>
 
             <div class="panel panel-staff">
@@ -387,6 +400,16 @@
                     <span data-i18n="staff.nextLabel">التالي</span>
                     <strong id="staffNextNumber">1</strong>
                   </div>
+                </div>
+
+                <div class="staff-issued" id="staffIssued" hidden>
+                  <p class="staff-requests-title" data-i18n="staff.issuedTitle">أرقام أصدرتها</p>
+                  <div id="staffIssuedList"></div>
+                </div>
+
+                <div class="staff-requests" id="staffRequests" hidden>
+                  <p class="staff-requests-title" data-i18n="staff.requests">طلبات الزبائن</p>
+                  <div id="staffRequestsList"></div>
                 </div>
 
                 <div class="control-grid">

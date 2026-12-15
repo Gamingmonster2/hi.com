@@ -58,6 +58,7 @@
       'menu.theme': 'تبديل المظهر (ليلي/نهاري)',
       'menu.lang': 'English',
       'menu.clear': 'مسح بيانات هذا الجهاز',
+      'menu.staff': 'دخول الموظف',
       'nav.back': 'الرئيسية',
       'place.eyebrow': 'صفحة الدور',
       'place.codeLabel': 'كود المكان',
@@ -73,6 +74,9 @@
       'display.nowHint': 'لم يبدأ النداء بعد',
       'display.nowHintActive': 'يتم النداء الآن على هذا الرقم',
       'display.takeNumber': 'خذ رقم دور',
+      'display.issueNumber': 'أصدر رقماً لشخص',
+      'display.issueNote': 'لكبار السن أو من لا يستطيع استخدام هاتفه. الرقم يتسلسل مع كل الأجهزة.',
+      'display.issueLabel': 'اسم أو وصف (اختياري)',
       'display.takeNote': 'اضغط مرة واحدة للحصول على رقمك. أمّا الرابط من QR فيأخذ الرقم تلقائياً.',
       'display.yourNumber': 'رقمك',
       'display.waiting': 'بانتظار دورك',
@@ -80,6 +84,9 @@
       'display.yourTurn': 'حان دورك الآن',
       'display.nextPerson': 'أنت التالي — لا أحد أمامك',
       'display.passed': 'تم تجاوز هذا الرقم',
+      'display.missed': 'فاتك الدور',
+      'display.newNumber': 'خذ رقم جديد',
+      'display.reportMissed': 'أبلغ الموظف',
       'display.enableNotify': 'تنبيه اختياري عند اقتراب دورك',
       'display.notifyEnabled': 'التنبيه مفعّل',
       'display.notifyNote': 'سننبّهك داخل الصفحة عندما يقترب دورك. أبقِ الصفحة مفتوحة أثناء الانتظار.',
@@ -90,6 +97,12 @@
       'staff.locked': 'مقفلة',
       'staff.unlocked': 'مفتوحة',
       'staff.show': 'لوحة الموظف',
+      'staff.requests': 'طلبات الزبائن',
+      'staff.requestItem': 'الرقم {n} فاته الدور ويطلب الدخول',
+      'staff.requestDone': 'تم',
+      'staff.issuedTitle': 'أرقام أصدرتها',
+      'staff.callNow': 'نادِ الرقم {n} الآن',
+      'staff.callNowName': 'نادِ {name} — الرقم {n}',
       'staff.lockText': 'أدخل رمز PIN للتحكم في الأرقام (يظهر عند إنشاء الصفحة).',
       'staff.unlock': 'فتح',
       'staff.current': 'الرقم الحالي',
@@ -141,6 +154,11 @@
       'msg.ticket': 'تم أخذ رقمك بنجاح.',
       'msg.autoTicket': 'تم أخذ رقمك تلقائياً. أنت الآن تنتظر.',
       'msg.reset': 'تم تصفير الطابور.',
+      'msg.reported': 'تم إبلاغ الموظف.',
+      'msg.reportFail': 'تعذر إبلاغ الموظف. حاول مرة أخرى.',
+      'msg.recall': 'تم إعادة النداء.',
+      'msg.newNumber': 'تم أخذ رقم جديد.',
+      'msg.issued': 'تم إصدار الرقم {n}.',
       'msg.cleared': 'تم مسح البيانات المحلية من هذا الجهاز.',
       'msg.notifyOn': 'سيتم تنبيهك عندما يقترب دورك.',
       'msg.notifyBlocked': 'اسمح بالإشعارات من المتصفح لتفعيل التنبيه.',
@@ -154,10 +172,16 @@
       'status.ahead.other': 'أمامك {n} شخص.',
       'status.turn': 'دورك الآن. توجه للمكان.',
       'status.passed': 'تم تجاوز هذا الرقم.',
+      'status.missed': 'تم نداء رقمك ولم تحضر. خذ رقماً جديداً أو أبلغ الموظف.',
       'status.waiting': 'بانتظار دورك.',
       'notify.title': 'اقترب دورك',
       'notify.body': 'دورك رقم {n} في {place}. الرقم الحالي {current}.',
       'notify.turnTitle': 'حان دورك الآن',
+      'call.banner': 'نداء على الرقم {n}',
+      'call.bannerMine': 'حان دورك! الرقم {n}',
+      'call.spoken': 'الرقم {n}، يرجى التوجه إلى المكتب',
+      'call.staffBanner': 'دور الرقم {n} — نادِ صاحب الرقم',
+      'call.staffBannerName': 'دور {name} — الرقم {n}',
       'notify.turnBody': 'رقم {n} في {place}. توجه الآن.',
       'confirm.reset': 'هل تريد تصفير طابور اليوم؟ سيتم حذف الأرقام الحالية.',
       'confirm.clearLocal': 'هل تريد مسح البيانات المحلية من هذا المتصفح؟',
@@ -218,6 +242,7 @@
       'menu.theme': 'Toggle theme (dark/light)',
       'menu.lang': 'العربية',
       'menu.clear': 'Clear this device data',
+      'menu.staff': 'Staff access',
       'nav.back': 'Home',
       'place.eyebrow': 'Queue page',
       'place.codeLabel': 'Place code',
@@ -233,6 +258,9 @@
       'display.nowHint': 'Calling has not started yet',
       'display.nowHintActive': 'This number is being called now',
       'display.takeNumber': 'Take a number',
+      'display.issueNumber': 'Issue a number for someone',
+      'display.issueNote': 'For elderly people or anyone who cannot use their phone. Numbers continue across all devices.',
+      'display.issueLabel': 'Name or note (optional)',
       'display.takeNote': 'Tap once to get your number. QR links take it automatically.',
       'display.yourNumber': 'Your number',
       'display.waiting': 'Waiting for your turn',
@@ -240,6 +268,9 @@
       'display.yourTurn': 'It is your turn now',
       'display.nextPerson': 'You are next — nobody ahead of you',
       'display.passed': 'This number has passed',
+      'display.missed': 'You missed your turn',
+      'display.newNumber': 'Take a new number',
+      'display.reportMissed': 'Tell the staff',
       'display.enableNotify': 'Optional alert when your turn is near',
       'display.notifyEnabled': 'Notifications enabled',
       'display.notifyNote': 'We will alert you inside this page when your turn is near. Keep it open while you wait.',
@@ -250,6 +281,12 @@
       'staff.locked': 'Locked',
       'staff.unlocked': 'Unlocked',
       'staff.show': 'Staff panel',
+      'staff.requests': 'Customer requests',
+      'staff.requestItem': 'Number {n} missed the turn and asks to enter',
+      'staff.requestDone': 'Done',
+      'staff.issuedTitle': 'Numbers you issued',
+      'staff.callNow': 'Call number {n} now',
+      'staff.callNowName': 'Call {name} — number {n}',
       'staff.lockText': 'Enter the PIN to control the queue (shown when the page was created).',
       'staff.unlock': 'Unlock',
       'staff.current': 'Current number',
@@ -301,6 +338,11 @@
       'msg.ticket': 'Your number is ready.',
       'msg.autoTicket': 'Your number was taken automatically. You are now waiting.',
       'msg.reset': 'The queue was reset.',
+      'msg.reported': 'The staff was notified.',
+      'msg.reportFail': 'Could not notify the staff. Try again.',
+      'msg.recall': 'The number was called again.',
+      'msg.newNumber': 'A new number was taken.',
+      'msg.issued': 'Number {n} was issued.',
       'msg.cleared': 'Local data was cleared from this device.',
       'msg.notifyOn': 'You will be notified when your turn is near.',
       'msg.notifyBlocked': 'Allow browser notifications to enable alerts.',
@@ -314,10 +356,16 @@
       'status.ahead.other': '{n} people ahead of you.',
       'status.turn': 'It is your turn now. Please head to the desk.',
       'status.passed': 'This number has passed.',
+      'status.missed': 'Your number was called but you were not there. Take a new number or tell the staff.',
       'status.waiting': 'Waiting for your turn.',
       'notify.title': 'Your turn is near',
       'notify.body': 'Your number {n} at {place}. Now serving {current}.',
       'notify.turnTitle': 'It is your turn now',
+      'call.banner': 'Now calling number {n}',
+      'call.bannerMine': 'It is your turn! Number {n}',
+      'call.spoken': 'Number {n}, please go to the desk',
+      'call.staffBanner': 'Number {n} is up — call them now',
+      'call.staffBannerName': '{name} is up — number {n}',
       'notify.turnBody': 'Number {n} at {place}. Please go now.',
       'confirm.reset': 'Reset today\'s queue? Current numbers will be cleared.',
       'confirm.clearLocal': 'Clear local data from this browser?',
@@ -344,6 +392,10 @@
     notifiedNear: false,
     notifiedTurn: false,
     audioReady: false,
+    lastRecallSeq: null,
+    lastStaffCurrent: null,
+    reportedTicket: null,
+    callBannerTimer: null,
   };
 
   function t(key, vars) {
@@ -373,13 +425,17 @@
       const key = el.getAttribute('data-i18n');
       if (key) el.textContent = t(key);
     });
+    $$('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (key) el.placeholder = t(key);
+    });
     // placeholders
     const placeName = $('#placeName');
     if (placeName) placeName.placeholder = state.lang === 'ar' ? 'مثال: عيادة الابتسامة' : 'Example: Smile Clinic';
     const joinCode = $('#joinCode');
     if (joinCode) joinCode.placeholder = '23';
     const qrInput = $('#qrInput');
-    if (qrInput) qrInput.placeholder = 'https://hi.com.ly/23';
+    if (qrInput) qrInput.placeholder = `${window.location.origin}/p/23?auto=1`;
     const langLabel = $('#langToggleLabel');
     if (langLabel) langLabel.textContent = state.lang === 'ar' ? 'English' : 'العربية';
     // refresh dynamic bits
@@ -677,15 +733,17 @@
     state.notifiedNear = false;
     state.notifiedTurn = false;
     state.autoTicketAttempted = '';
-    const fromQr = Boolean(state.route && state.route.auto);
+    state.lastRecallSeq = null;
+    state.lastStaffCurrent = null;
+    state.reportedTicket = null;
     // load local
     const local = loadLocalPlace(code) || {};
     state.staffToken = local.staffToken || null;
     const freshTicket = Number(local.myTicket) > 0 && Date.now() - (local.savedAt || 0) < DAY_MS;
     state.myTicket = freshTicket ? Number(local.myTicket) : null;
     if (!freshTicket && Number(local.myTicket) > 0) saveLocalPlace(code, { myTicket: null });
-    // Ordinary customers get a clean page: their number and status only.
-    applyCustomerView(!state.staffToken && (fromQr || Number(state.myTicket) > 0));
+    // Anonymous visitors get the customer page; staff devices get the full panel.
+    applyCustomerView(!state.staffToken);
 
     // If opened via a staff link/QR, store token locally and clean URL.
     if (state.route && state.route.staffToken) {
@@ -748,24 +806,33 @@
     const lock = $('#staffLock');
     const lockBtn = $('#staffLockBtn');
     const editBtn = $('#editNameBtn');
+    const issueBox = $('#issueBox');
+    const takeLabel = $('#takeNumberLabel');
+    const actionNote = $('#actionNote');
     if (controls) controls.hidden = !unlocked;
     if (lock) lock.hidden = unlocked;
     if (lockBtn) lockBtn.textContent = t(unlocked ? 'staff.unlocked' : 'staff.locked');
     if (editBtn) editBtn.hidden = !unlocked;
+    if (issueBox) issueBox.hidden = !unlocked;
+    if (takeLabel) {
+      takeLabel.dataset.i18n = unlocked ? 'display.issueNumber' : 'display.takeNumber';
+      takeLabel.textContent = t(takeLabel.dataset.i18n);
+    }
+    if (actionNote) {
+      actionNote.dataset.i18n = unlocked ? 'display.issueNote' : 'display.takeNote';
+      actionNote.textContent = t(actionNote.dataset.i18n);
+    }
     if (unlocked) {
       applyCustomerView(false);
       updateStaffLink();
+      renderStaffIssued();
     }
   }
 
-  // The customer page hides the owner/staff/share/tools panels.
-  // A small "staff panel" button lets an owner reveal them on the same phone.
+  // Anonymous visitors (customers) get a clean page: no staff, share or tools panels.
   function applyCustomerView(on) {
     const view = $('#view-place');
-    const clean = Boolean(on);
-    if (view) view.classList.toggle('customer-view', clean);
-    const btn = $('#showStaffBtn');
-    if (btn) btn.hidden = !clean;
+    if (view) view.classList.toggle('customer-view', Boolean(on));
   }
 
   function staffLinkForPlace(p) {
@@ -826,7 +893,40 @@
     $('#statWaiting').textContent = fmtNum(Math.max(0, (p.lastIssued||0) - (p.current||0)));
     $('#staffCurrentNumber').textContent = displayNum(p.current || 0);
     $('#staffNextNumber').textContent = fmtNum((p.current || 0) + 1);
+
+    const recallSeq = Number(p.recallSeq || 0);
+    if (state.lastRecallSeq === null) state.lastRecallSeq = recallSeq;
+    else if (recallSeq > state.lastRecallSeq) {
+      state.lastRecallSeq = recallSeq;
+      onRecall(p);
+    }
+
+    if (state.staffToken) {
+      const cur = Number(p.current || 0);
+      if (state.lastStaffCurrent === null) state.lastStaffCurrent = cur;
+      else if (cur > state.lastStaffCurrent) {
+        state.lastStaffCurrent = cur;
+        onStaffTurn(p);
+      } else {
+        state.lastStaffCurrent = cur;
+      }
+    }
+
+    renderStaffRequests(p);
+    renderStaffIssued();
     updateTicketUI();
+  }
+
+  function renderStaffRequests(p) {
+    const wrap = $('#staffRequests');
+    const list = $('#staffRequestsList');
+    if (!wrap || !list) return;
+    const items = Array.isArray(p && p.requests) ? p.requests : [];
+    if (!state.staffToken || !items.length) { wrap.hidden = true; list.innerHTML = ''; return; }
+    wrap.hidden = false;
+    list.innerHTML = items.map(r =>
+      `<div class="staff-request"><span>${escapeHtml(t('staff.requestItem', { n: fmtNum(r.ticket) }))}</span><button class="btn btn-soft btn-sm" type="button" data-request-id="${escapeHtml(r.id)}">${escapeHtml(t('staff.requestDone'))}</button></div>`
+    ).join('');
   }
 
   function setLiveStatus(status) {
@@ -847,16 +947,20 @@
   // Polling every 2 seconds is more reliable than SSE on mobile networks
   // and through Cloudflare. It also avoids stale "live" state after a reload.
   function connectLive(code) {
-    startPolling(code, 2000);
+    startPolling(code, 5000);
   }
 
-  function startPolling(code, interval = 2000) {
+  function startPolling(code, interval = 5000) {
     stopPolling();
     const tick = async () => {
       if (!state.place || state.place.code !== code) return;
+      // Hidden tabs do not poll: saves battery and the free request limit.
+      if (document.hidden) return;
       try {
         const data = await api(`/api/places/${encodeURIComponent(code)}`);
-        if (data && data.code === code) {
+        // A poll that started before a local action can resolve after it.
+        // Never let an older snapshot overwrite newer data.
+        if (data && data.code === code && Number(data.updatedAt || 0) >= Number(state.place.updatedAt || 0)) {
           renderLiveUpdate(data);
           setLiveStatus('live');
         }
@@ -864,17 +968,32 @@
         setLiveStatus('error');
       }
     };
+    const onVisible = () => { if (!document.hidden) tick(); };
+    document.addEventListener('visibilitychange', onVisible);
+    state.pollCleanup = () => document.removeEventListener('visibilitychange', onVisible);
     tick();
     state.pollTimer = setInterval(tick, interval);
   }
-  function stopPolling() { if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; } }
+  function stopPolling() {
+    if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+    if (state.pollCleanup) { state.pollCleanup(); state.pollCleanup = null; }
+  }
   function disconnectLive() { stopPolling(); }
   // ---------------- ticket / notifications ----------------
   function updateTicketUI() {
     const p = state.place;
     const ticketBox = $('#myTicket');
     const actionBox = $('#customerAction');
+    const missedBox = $('#missedActions');
     if (!p) return;
+    if (missedBox) missedBox.hidden = true;
+
+    // Staff devices issue numbers for other people; they never hold a personal ticket.
+    if (state.staffToken) {
+      ticketBox.hidden = true;
+      actionBox.hidden = false;
+      return;
+    }
 
     const my = Number(state.myTicket) || 0;
     if (!my || my <= 0) {
@@ -900,8 +1019,11 @@
       notifyTurn(p, my);
     } else if (current > my) {
       pill.classList.add('passed');
-      pill.textContent = t('display.passed');
-      detail.textContent = t('status.passed');
+      pill.textContent = t('display.missed');
+      detail.textContent = t('status.missed');
+      if (missedBox) missedBox.hidden = false;
+      const reportBtn = $('#reportMissedBtn');
+      if (reportBtn) reportBtn.disabled = state.reportedTicket === my;
     } else {
       const ahead = my - current - 1; // people strictly before me
       if (ahead === 0) {
@@ -944,6 +1066,9 @@
   }
 
   async function enableNotifications() {
+    // This click is also the user gesture that unlocks sound and vibration.
+    playLoudAlert();
+    vibrate([150, 80, 150]);
     if (!('Notification' in window)) {
       toast(t('msg.notifyUnsupported'));
       return;
@@ -953,15 +1078,7 @@
       if (perm === 'granted') {
         toast(t('msg.notifyOn'));
         syncNotifyButton();
-        // show a small confirmation notification
-        try {
-          const p = state.place;
-          const n = new Notification('hi.com.ly', {
-            body: state.lang === 'ar' ? 'تم تفعيل التنبيه.' : 'Notifications enabled.',
-            silent: true,
-          });
-          setTimeout(() => n.close(), 2500);
-        } catch {}
+        await showSystemNotification('hi.com.ly', state.lang === 'ar' ? 'تم تفعيل التنبيه.' : 'Notifications enabled.', 'hi-enabled');
       } else {
         toast(t('msg.notifyBlocked'));
       }
@@ -1000,37 +1117,129 @@
     playBeep();
     vibrate([120, 60, 120]);
     flashTitle(t('notify.title'));
-    if ('Notification' in window && Notification.permission === 'granted') {
-      try {
-        const n = new Notification(t('notify.title'), {
-          body: t('notify.body', { n: fmtNum(my), place: p.name || p.code, current: fmtNum(p.current||0) }),
-          tag: `hi-${p.code}-near`,
-          renotify: true,
-        });
-        n.onclick = () => { window.focus(); n.close(); };
-      } catch {}
-    }
-    toast(t('notify.body', { n: fmtNum(my), place: p.name || p.code, current: fmtNum(p.current||0) }));
+    const nearBody = t('notify.body', { n: fmtNum(my), place: p.name || p.code, current: fmtNum(p.current||0) });
+    showSystemNotification(t('notify.title'), nearBody, `hi-${p.code}-near`);
+    toast(nearBody);
   }
 
   function notifyTurn(p, my) {
     if (state.notifiedTurn) return;
     state.notifiedTurn = true;
-    playBeep();
-    setTimeout(playBeep, 350);
+    playLoudAlert();
     vibrate([180, 70, 180, 70, 220]);
     flashTitle(t('notify.turnTitle'));
-    if ('Notification' in window && Notification.permission === 'granted') {
-      try {
-        const n = new Notification(t('notify.turnTitle'), {
-          body: t('notify.turnBody', { n: fmtNum(my), place: p.name || p.code }),
-          tag: `hi-${p.code}-turn`,
-          renotify: true,
+    speakText(t('call.spoken', { n: fmtNum(my) }));
+    const turnBody = t('notify.turnBody', { n: fmtNum(my), place: p.name || p.code });
+    showSystemNotification(t('notify.turnTitle'), turnBody, `hi-${p.code}-turn`);
+    toast(turnBody);
+  }
+
+  // ---------------- call alerts ----------------
+  function showCallBanner(text, kind) {
+    const banner = $('#callBanner');
+    const label = $('#callBannerText');
+    if (!banner || !label) return;
+    label.textContent = text;
+    banner.hidden = false;
+    banner.classList.toggle('is-mine', kind === 'mine');
+    if (state.callBannerTimer) clearTimeout(state.callBannerTimer);
+    state.callBannerTimer = setTimeout(() => { banner.hidden = true; }, 30000);
+  }
+
+  function playLoudAlert() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const notes = [[880, 0, 0.22], [880, 0.3, 0.22], [1180, 0.6, 0.5]];
+      for (const [freq, at, dur] of notes) {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = freq;
+        const start = ctx.currentTime + at;
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(0.25, start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(start); o.stop(start + dur + 0.05);
+      }
+      setTimeout(() => { ctx.close().catch(() => {}); }, 1800);
+    } catch {}
+  }
+
+  function speakText(text) {
+    try {
+      if (!('speechSynthesis' in window) || !text) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = state.lang === 'ar' ? 'ar' : 'en';
+      u.rate = 0.9;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch {}
+  }
+
+  async function showSystemNotification(title, body, tag) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+      const reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null;
+      if (reg && reg.showNotification) {
+        await reg.showNotification(title, {
+          body, tag, renotify: true, icon: '/icon.svg', badge: '/icon.svg',
+          vibrate: [300, 100, 300, 100, 500], data: { url: location.href },
         });
-        n.onclick = () => { window.focus(); n.close(); };
-      } catch {}
-    }
-    toast(t('notify.turnBody', { n: fmtNum(my), place: p.name || p.code }));
+        return;
+      }
+    } catch {}
+    try { new Notification(title, { body, tag }); } catch {}
+  }
+
+  function onRecall(p) {
+    const n = Number(p.recallNumber) || 0;
+    if (!n) return;
+    const mine = Number(state.myTicket) === n;
+    const text = t(mine ? 'call.bannerMine' : 'call.banner', { n: fmtNum(n) });
+    showCallBanner(text, mine ? 'mine' : 'call');
+    playLoudAlert();
+    vibrate([300, 120, 300, 120, 600]);
+    speakText(t('call.spoken', { n: fmtNum(n) }));
+    showSystemNotification(text, t('call.spoken', { n: fmtNum(n) }), `hi-call-${p.code}`);
+  }
+
+  function onStaffTurn(p) {
+    if (!state.staffToken) return;
+    const n = Number(p.current) || 0;
+    if (!n) return;
+    const entry = loadIssued(p.code).find(x => Number(x.ticket) === n);
+    const text = entry && entry.label ? t('staff.callNowName', { name: entry.label, n: fmtNum(n) }) : t('staff.callNow', { n: fmtNum(n) });
+    showCallBanner(text, 'mine');
+    playLoudAlert();
+    vibrate([250, 100, 250, 100, 400]);
+    speakText(t('call.spoken', { n: fmtNum(n) }));
+    showSystemNotification(t('staff.callNow', { n: fmtNum(n) }), text, `hi-staff-${p.code}`);
+  }
+
+  // Numbers issued from this staff device, with an optional local label.
+  function issuedKey(code) { return `hi_staff_issued_${code}`; }
+  function loadIssued(code) {
+    const v = state.localCache[issuedKey(code)];
+    return Array.isArray(v) ? v : [];
+  }
+  function saveIssued(code, list) { cacheSet(issuedKey(code), list.slice(0, 50)); }
+
+  function renderStaffIssued() {
+    const wrap = $('#staffIssued');
+    const list = $('#staffIssuedList');
+    if (!wrap || !list) return;
+    if (!state.staffToken || !state.place) { wrap.hidden = true; list.innerHTML = ''; return; }
+    const items = loadIssued(state.place.code).slice(0, 12);
+    if (!items.length) { wrap.hidden = true; list.innerHTML = ''; return; }
+    wrap.hidden = false;
+    const cur = Number(state.place.current || 0);
+    list.innerHTML = items.map(it =>
+      `<div class="staff-issued-item${Number(it.ticket) === cur ? ' active' : ''}"><span class="staff-issued-num">${fmtNum(it.ticket)}</span><span class="staff-issued-label">${escapeHtml(it.label || '')}</span></div>`
+    ).join('');
   }
 
   let titleTimer = null;
@@ -1184,7 +1393,7 @@
     }
   }
 
-  async function takeNumber() {
+  async function takeNumber(forceNew = false) {
     const p = state.place;
     if (!p) return;
     const btn = $('#takeNumberBtn');
@@ -1192,9 +1401,61 @@
     try {
       const data = await api(`/api/places/${encodeURIComponent(p.code)}/ticket`, {
         method: 'POST',
-        body: JSON.stringify({ clientKey: clientKey(p.code) }),
+        body: JSON.stringify({ clientKey: clientKey(p.code), forceNew: Boolean(forceNew) }),
       });
-      applyTicket(data, p.code, 'msg.ticket');
+      state.reportedTicket = null;
+      applyTicket(data, p.code, forceNew ? 'msg.newNumber' : 'msg.ticket');
+    } catch (e) {
+      toast(t('err.generic'));
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function reportMissedTurn() {
+    const p = state.place;
+    const my = Number(state.myTicket) || 0;
+    if (!p || !my) return;
+    const btn = $('#reportMissedBtn');
+    if (btn) btn.disabled = true;
+    try {
+      await api(`/api/places/${encodeURIComponent(p.code)}/request`, {
+        method: 'POST',
+        body: JSON.stringify({ ticket: my }),
+      });
+      state.reportedTicket = my;
+      if (btn) btn.disabled = true;
+      toast(t('msg.reported'));
+    } catch {
+      if (btn) btn.disabled = false;
+      toast(t('msg.reportFail'));
+    }
+  }
+
+  // Staff issues a number for an elderly person or anyone without a phone.
+  // It uses the same shared counter, so the next customer continues from it.
+  async function issueNumberForCustomer() {
+    const p = state.place;
+    if (!p) return;
+    const btn = $('#takeNumberBtn');
+    if (btn) btn.disabled = true;
+    try {
+      const data = await api(`/api/places/${encodeURIComponent(p.code)}/ticket`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
+      const label = ($('#issueLabelInput')?.value || '').trim().slice(0, 40);
+      const list = loadIssued(p.code);
+      list.unshift({ ticket: Number(data.ticket), label, at: Date.now() });
+      saveIssued(p.code, list);
+      if ($('#issueLabelInput')) $('#issueLabelInput').value = '';
+      if (data.place) {
+        state.place = data.place;
+        renderLiveUpdate(data.place);
+      }
+      renderStaffIssued();
+      playBeep();
+      toast(t('msg.issued', { n: fmtNum(data.ticket) }));
     } catch (e) {
       toast(t('err.generic'));
     } finally {
@@ -1260,6 +1521,7 @@
     state.staffToken = null;
     clearLocalField(state.place.code, 'staffToken');
     applyStaffAccess();
+    applyCustomerView(true);
     $('#pinInput').value = '';
   }
   // ---------------- UI helpers ----------------
@@ -1395,6 +1657,11 @@
     state.autoTicketAttempted = '';
     state.notifiedNear = false;
     state.notifiedTurn = false;
+    state.lastRecallSeq = null;
+    state.lastStaffCurrent = null;
+    state.reportedTicket = null;
+    const banner = $('#callBanner');
+    if (banner) banner.hidden = true;
     // preserve current in-memory lang by re-saving
     localStorage.setItem('hi_lang', state.lang);
     toast(t('msg.cleared'));
@@ -1421,12 +1688,15 @@
     on('#openCreateBtn', 'click', () => { showView('home'); setActiveNav('home'); closeMenus(); setTimeout(() => { const el = $('#placeName'); if (el) { el.focus(); el.scrollIntoView({behavior:'smooth', block:'center'}); } }, 120); });
     on('#heroHowBtn', 'click', () => { const el = document.getElementById('howSection'); if (el) el.scrollIntoView({behavior:'smooth', block:'start'}); });
 
-    on('#takeNumberBtn', 'click', takeNumber);
+    on('#takeNumberBtn', 'click', () => state.staffToken ? issueNumberForCustomer() : takeNumber(false));
     on('#enableNotifyBtn', 'click', enableNotifications);
-    on('#showStaffBtn', 'click', () => {
-      applyCustomerView(false);
-      const staff = $('#staffLock') || $('#staffControls');
-      if (staff) staff.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    on('#newNumberBtn', 'click', () => takeNumber(true));
+    on('#reportMissedBtn', 'click', reportMissedTurn);
+    on('#callBannerClose', 'click', () => { const b = $('#callBanner'); if (b) b.hidden = true; });
+    on('#staffRequestsList', 'click', (e) => {
+      const btn = e.target.closest('[data-request-id]');
+      if (!btn) return;
+      staffAction('dismiss', { id: btn.dataset.requestId }).catch(() => {});
     });
 
     on('#unlockBtn', 'click', unlockStaff);
@@ -1437,9 +1707,7 @@
     on('#prevBtn', 'click', () => staffAction('prev').catch(()=>{}));
     on('#repeatBtn', 'click', () => {
       if (!state.place) return;
-      renderPlace();
-      toast(state.lang === 'ar' ? ('الرقم الحالي: ' + fmtNum(state.place.current||0)) : ('Now serving: ' + fmtNum(state.place.current||0)));
-      playBeep();
+      staffAction('recall').then(() => toast(t('msg.recall'))).catch(() => {});
     });
     on('#resetBtn', 'click', async () => {
       if (!confirm(t('confirm.reset'))) return;
@@ -1546,6 +1814,13 @@
     on('#menuCopyCode', 'click', async () => { closeMenus(); if (!state.place) return; await copyText(state.place.code); toast(t('msg.copied')); });
     on('#menuToggleTheme', 'click', () => { closeMenus(); toggleTheme(); });
     on('#menuToggleLang', 'click', () => { closeMenus(); applyLang(state.lang === 'ar' ? 'en' : 'ar'); });
+    on('#menuStaffEntry', 'click', () => {
+      closeMenus();
+      if (!state.place) { toast(state.lang === 'ar' ? 'افتح مكاناً أولاً' : 'Open a place first'); return; }
+      applyCustomerView(false);
+      const staff = state.staffToken ? ($('#staffControls') || $('#staffLock')) : $('#staffLock');
+      if (staff) staff.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
 
     // side tabs
     $$('.side-tab').forEach(tab => tab.addEventListener('click', () => {

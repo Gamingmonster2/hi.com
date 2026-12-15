@@ -69,6 +69,10 @@ function publicPlace(p) {
     lastIssued: p.lastIssued,
     waiting: Math.max(0, p.lastIssued - p.current),
     updatedAt: p.updatedAt,
+    recallSeq: p.recallSeq || 0,
+    recallNumber: p.recallNumber || 0,
+    recallAt: p.recallAt || 0,
+    requests: Array.isArray(p.requests) ? p.requests : [],
   };
 }
 
@@ -201,6 +205,7 @@ async function handleApi(req, res, url) {
     const body = await readBody(req).catch(() => ({}));
     const clientKey = String((body && body.clientKey) || '').slice(0, 80);
     p.clientTickets = p.clientTickets || Object.create(null);
+    if (clientKey && body && body.forceNew) delete p.clientTickets[clientKey];
     if (clientKey && p.clientTickets[clientKey]) {
       const ticket = p.clientTickets[clientKey];
       if (ticket <= p.lastIssued) return json(res, 200, { ticket, place: publicPlace(p), reused: true });
@@ -217,7 +222,41 @@ async function handleApi(req, res, url) {
     return json(res, 200, { ticket: p.lastIssued, place: publicPlace(p) });
   }
 
-  const actionMatch = pathname.match(/^\/api\/places\/([A-Za-z0-9_-]+)\/(next|prev|reset|set)$/);
+  const requestMatch = pathname.match(/^\/api\/places\/([A-Za-z0-9_-]+)\/request$/);
+  if (req.method === 'POST' && requestMatch) {
+    const p = getPlace(requestMatch[1]);
+    if (!p) return json(res, 404, { error: 'not_found' });
+    const body = await readBody(req).catch(() => ({}));
+    const ticket = Number(body && body.ticket);
+    if (!Number.isFinite(ticket) || ticket <= 0 || ticket > p.lastIssued) return json(res, 400, { error: 'bad_ticket' });
+    p.requests = Array.isArray(p.requests) ? p.requests : [];
+    if (!p.requests.some(r => Number(r.ticket) === ticket)) {
+      p.requests.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, ticket, at: Date.now() });
+      if (p.requests.length > 10) p.requests.splice(0, p.requests.length - 10);
+      touch(p);
+      broadcast(p);
+    }
+    return json(res, 200, { ok: true, ticket });
+  }
+
+  const dismissMatch = pathname.match(/^\/api\/places\/([A-Za-z0-9_-]+)\/dismiss$/);
+  if (req.method === 'POST' && dismissMatch) {
+    const p = getPlace(dismissMatch[1]);
+    if (!p) return json(res, 404, { error: 'not_found' });
+    const body = await readBody(req).catch(() => null);
+    if (!body) return json(res, 400, { error: 'bad_json' });
+    const token = String(body.staffToken || '');
+    const pin = String(body.pin || '');
+    const ok = (token && token === p.staffToken) || (pin && pin === p.pin);
+    if (!ok) return json(res, 403, { error: 'forbidden' });
+    const id = String(body.id || '');
+    p.requests = (Array.isArray(p.requests) ? p.requests : []).filter(r => r.id !== id);
+    touch(p);
+    broadcast(p);
+    return json(res, 200, publicPlace(p));
+  }
+
+  const actionMatch = pathname.match(/^\/api\/places\/([A-Za-z0-9_-]+)\/(next|prev|reset|set|recall)$/);
   if (req.method === 'POST' && actionMatch) {
     const p = getPlace(actionMatch[1]);
     if (!p) return json(res, 404, { error: 'not_found' });
@@ -231,11 +270,22 @@ async function handleApi(req, res, url) {
     const action = actionMatch[2];
     if (action === 'next') {
       if (p.current < p.lastIssued) p.current += 1;
+      p.requests = (Array.isArray(p.requests) ? p.requests : []).filter(r => Number(r.ticket) > p.current);
     } else if (action === 'prev') {
       if (p.current > 0) p.current -= 1;
+    } else if (action === 'recall') {
+      if (p.current > 0) {
+        p.recallSeq = (p.recallSeq || 0) + 1;
+        p.recallNumber = p.current;
+        p.recallAt = Date.now();
+      }
     } else if (action === 'reset') {
       p.current = 0;
       p.lastIssued = 0;
+      p.requests = [];
+      p.recallSeq = 0;
+      p.recallNumber = 0;
+      p.recallAt = 0;
     } else if (action === 'set') {
       const n = Number(body.current);
       if (Number.isFinite(n) && n >= 0 && n <= 9999) p.current = Math.min(Math.floor(n), p.lastIssued);

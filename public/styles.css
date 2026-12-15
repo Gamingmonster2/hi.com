@@ -516,8 +516,37 @@ html[data-theme="dark"][data-place-type="government"] { --accent:#7fb0cf; --acce
 /* Customer view: show only the number, ticket and status. */
 .customer-view .panel-staff,
 .customer-view .panel-share,
-.customer-view .panel-tools,
-.customer-view .place-top { display: none !important; }
+.customer-view .panel-tools { display: none !important; }
+.customer-view .mode-switch,
+.customer-view #editNameBtn { display: none !important; }
 .customer-view .place-grid { grid-template-columns: 1fr; }
 .customer-view .place-header { margin-bottom: 10px; }
 .staff-reveal { margin-top: 14px; }
+
+
+/* Call alerts, missed turn, staff requests */
+.call-banner {
+  display: flex; align-items: center; gap: 10px;
+  background: #fff3cd; border: 1px solid #f0c36d; color: #5a4200;
+  padding: 14px 16px; border-radius: 14px; margin-bottom: 14px;
+  font-weight: 700; animation: callPulse 1s ease-in-out 3;
+}
+.call-banner.is-mine { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.call-banner[hidden] { display: none; }
+.call-banner-icon { font-size: 22px; }
+.call-banner-text { flex: 1; }
+.call-banner-close { border: 0; background: transparent; font-size: 24px; line-height: 1; cursor: pointer; color: inherit; }
+@keyframes callPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+.missed-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.missed-actions[hidden] { display: none; }
+.issue-box { margin-bottom: 10px; }
+.staff-requests, .staff-issued {
+  border: 1px solid var(--line); border-radius: 14px; padding: 12px;
+  margin-bottom: 14px; background: var(--bg-soft);
+}
+.staff-requests-title { font-size: 13px; font-weight: 700; margin: 0 0 8px; color: var(--ink-muted); }
+.staff-request { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.staff-request:first-child { border-top: 0; }
+.staff-issued-item { display: flex; gap: 10px; align-items: center; padding: 6px 0; font-size: 14px; color: var(--ink-muted); }
+.staff-issued-item.active { color: var(--accent); font-weight: 700; }
+.staff-issued-num { min-width: 32px; font-weight: 700; }

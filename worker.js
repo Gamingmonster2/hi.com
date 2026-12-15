@@ -24,6 +24,10 @@ function publicPlace(p) {
     lastIssued: p.lastIssued || 0,
     waiting: Math.max(0, (p.lastIssued || 0) - (p.current || 0)),
     updatedAt: p.updatedAt || 0,
+    recallSeq: p.recallSeq || 0,
+    recallNumber: p.recallNumber || 0,
+    recallAt: p.recallAt || 0,
+    requests: Array.isArray(p.requests) ? p.requests : [],
   };
 }
 
@@ -149,6 +153,7 @@ export class QueueRoom {
         const body = await readBody(request).catch(() => ({}));
         const clientKey = String((body && body.clientKey) || '').slice(0, 80);
         p.clientTickets = p.clientTickets || {};
+        if (clientKey && body && body.forceNew) delete p.clientTickets[clientKey];
         if (clientKey && p.clientTickets[clientKey]) {
           const ticket = p.clientTickets[clientKey];
           if (ticket <= (p.lastIssued || 0)) {
@@ -175,7 +180,36 @@ export class QueueRoom {
         return json({ ok: true, ...publicPlace(p), staffToken: p.staffToken });
       }
 
-      const actionMatch = path.match(/^\/(next|prev|reset|set)$/);
+      if (request.method === 'POST' && path === '/request') {
+        const p = await this.load();
+        if (!p) return json({ error: 'not_found' }, 404);
+        const body = await readBody(request).catch(() => ({}));
+        const ticket = Number(body && body.ticket);
+        if (!Number.isFinite(ticket) || ticket <= 0 || ticket > (p.lastIssued || 0)) {
+          return json({ error: 'bad_ticket' }, 400);
+        }
+        p.requests = Array.isArray(p.requests) ? p.requests : [];
+        if (!p.requests.some(r => Number(r.ticket) === ticket)) {
+          p.requests.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, ticket, at: Date.now() });
+          if (p.requests.length > 10) p.requests.splice(0, p.requests.length - 10);
+          await this.save(p);
+        }
+        return json({ ok: true, ticket });
+      }
+
+      if (request.method === 'POST' && path === '/dismiss') {
+        const p = await this.load();
+        if (!p) return json({ error: 'not_found' }, 404);
+        const body = await readBody(request).catch(() => null);
+        if (!body) return json({ error: 'bad_json' }, 400);
+        if (!authorized(p, body)) return json({ error: 'forbidden' }, 403);
+        const id = String(body.id || '');
+        p.requests = (Array.isArray(p.requests) ? p.requests : []).filter(r => r.id !== id);
+        await this.save(p);
+        return json(publicPlace(p));
+      }
+
+      const actionMatch = path.match(/^\/(next|prev|reset|set|recall)$/);
       if (request.method === 'POST' && actionMatch) {
         const p = await this.load();
         if (!p) return json({ error: 'not_found' }, 404);
@@ -186,11 +220,22 @@ export class QueueRoom {
         const action = actionMatch[1];
         if (action === 'next') {
           if (p.current < p.lastIssued) p.current += 1;
+          p.requests = (Array.isArray(p.requests) ? p.requests : []).filter(r => Number(r.ticket) > p.current);
         } else if (action === 'prev') {
           if (p.current > 0) p.current -= 1;
+        } else if (action === 'recall') {
+          if ((p.current || 0) > 0) {
+            p.recallSeq = (p.recallSeq || 0) + 1;
+            p.recallNumber = p.current;
+            p.recallAt = Date.now();
+          }
         } else if (action === 'reset') {
           p.current = 0;
           p.lastIssued = 0;
+          p.requests = [];
+          p.recallSeq = 0;
+          p.recallNumber = 0;
+          p.recallAt = 0;
         } else if (action === 'set') {
           const n = Number(body.current);
           if (Number.isFinite(n) && n >= 0 && n <= 9999) p.current = Math.min(Math.floor(n), p.lastIssued);
