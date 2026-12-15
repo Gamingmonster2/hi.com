@@ -7,7 +7,7 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DAY_MS = 24 * 60 * 60 * 1000;
-const IDLE_MS = 12 * 60 * 60 * 1000; // auto-clean idle places
+const IDLE_MS = 24 * 60 * 60 * 1000; // auto-clean after 24h to keep memory small
 
 /** @type {Map<string, any>} */
 const places = new Map();
@@ -198,7 +198,20 @@ async function handleApi(req, res, url) {
   if (req.method === 'POST' && ticketMatch) {
     const p = getPlace(ticketMatch[1]);
     if (!p) return json(res, 404, { error: 'not_found' });
+    const body = await readBody(req).catch(() => ({}));
+    const clientKey = String((body && body.clientKey) || '').slice(0, 80);
+    p.clientTickets = p.clientTickets || Object.create(null);
+    if (clientKey && p.clientTickets[clientKey]) {
+      const ticket = p.clientTickets[clientKey];
+      if (ticket <= p.lastIssued) return json(res, 200, { ticket, place: publicPlace(p), reused: true });
+      delete p.clientTickets[clientKey];
+    }
     p.lastIssued += 1;
+    if (clientKey) p.clientTickets[clientKey] = p.lastIssued;
+    const keys = Object.keys(p.clientTickets);
+    if (keys.length > 200) {
+      for (const old of keys.slice(0, keys.length - 200)) delete p.clientTickets[old];
+    }
     touch(p);
     broadcast(p);
     return json(res, 200, { ticket: p.lastIssued, place: publicPlace(p) });
@@ -227,6 +240,24 @@ async function handleApi(req, res, url) {
       const n = Number(body.current);
       if (Number.isFinite(n) && n >= 0 && n <= 9999) p.current = Math.min(Math.floor(n), p.lastIssued);
     }
+    touch(p);
+    broadcast(p);
+    return json(res, 200, publicPlace(p));
+  }
+
+  const nameMatch = pathname.match(/^\/api\/places\/([A-Za-z0-9_-]+)\/name$/);
+  if ((req.method === 'PATCH' || req.method === 'POST') && nameMatch) {
+    const p = getPlace(nameMatch[1]);
+    if (!p) return json(res, 404, { error: 'not_found' });
+    const body = await readBody(req).catch(() => null);
+    if (!body) return json(res, 400, { error: 'bad_json' });
+    const token = String(body.staffToken || '');
+    const pin = String(body.pin || '');
+    const ok = (token && token === p.staffToken) || (pin && pin === p.pin);
+    if (!ok) return json(res, 403, { error: 'forbidden' });
+    const name = String(body.name || '').trim().slice(0, 60);
+    if (!name) return json(res, 400, { error: 'name_required' });
+    p.name = name;
     touch(p);
     broadcast(p);
     return json(res, 200, publicPlace(p));

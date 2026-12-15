@@ -1,0 +1,291 @@
+/* hi.com.ly — Cloudflare Worker + Durable Objects backend.
+ * Each place is one Durable Object. Its state is deleted automatically
+ * 24 hours after the last change, so Cloudflare storage does not grow forever.
+ */
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    },
+  });
+}
+
+function publicPlace(p) {
+  return {
+    code: p.code,
+    name: p.name,
+    type: p.type || 'other',
+    current: p.current || 0,
+    lastIssued: p.lastIssued || 0,
+    waiting: Math.max(0, (p.lastIssued || 0) - (p.current || 0)),
+    updatedAt: p.updatedAt || 0,
+  };
+}
+
+function authorized(p, body) {
+  const token = String((body && body.staffToken) || '');
+  const pin = String((body && body.pin) || '');
+  return Boolean((token && token === p.staffToken) || (pin && pin === p.pin));
+}
+
+async function readBody(request) {
+  if (!request || !request.body) return {};
+  const chunks = [];
+  let size = 0;
+  const reader = request.body.getReader();
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value ? value.byteLength : 0;
+      if (size > 20_000) throw new Error('too_large');
+      chunks.push(value);
+    }
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return JSON.parse(new TextDecoder().decode(bytes) || '{}');
+  } catch {
+    throw new Error('bad_json');
+  }
+}
+
+function hex(bytes) {
+  return Array.from(new Uint8Array(bytes)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function makeCode() {
+  return String(10 + Math.floor(Math.random() * 990)); // 10–999
+}
+
+function makePin() {
+  return String(1000 + Math.floor(Math.random() * 9000));
+}
+
+export class QueueRoom {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+    this.data = null;
+  }
+
+  async load() {
+    if (this.data) {
+      if (Date.now() - (this.data.updatedAt || 0) <= DAY_MS) return this.data;
+      await this.clear();
+      return null;
+    }
+    const stored = await this.state.storage.get('queue');
+    if (stored && Date.now() - (stored.updatedAt || 0) <= DAY_MS) {
+      this.data = stored;
+      return stored;
+    }
+    if (stored) await this.clear();
+    return null;
+  }
+
+  async save(p) {
+    p.updatedAt = Date.now();
+    this.data = p;
+    await this.state.storage.put('queue', p);
+    // Delete the whole place 24 hours after the last change.
+    await this.state.storage.setAlarm(Date.now() + DAY_MS);
+  }
+
+  async clear() {
+    await this.state.storage.deleteAll();
+    this.data = null;
+  }
+
+  async alarm() {
+    // Called by Cloudflare when the 24h TTL expires.
+    await this.clear();
+  }
+
+  async fetch(request) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    try {
+      if (request.method === 'GET' && path === '/exists') {
+        const p = await this.load();
+        return json({ exists: Boolean(p) }, p ? 200 : 404);
+      }
+
+      if (request.method === 'POST' && path === '/init') {
+        const existing = await this.load();
+        if (existing) return json({ error: 'code_taken' }, 409);
+        const body = await readBody(request).catch(() => null);
+        if (!body || !body.code) return json({ error: 'bad_json' }, 400);
+        await this.save(body);
+        return json(publicPlace(body), 201);
+      }
+
+      if (request.method === 'GET' && path === '/') {
+        const p = await this.load();
+        return p ? json(publicPlace(p)) : json({ error: 'not_found' }, 404);
+      }
+
+      // The client uses polling instead of SSE. Return a clear signal if an old client asks.
+      if (request.method === 'GET' && path === '/events') {
+        return json({ error: 'sse_disabled' }, 410);
+      }
+
+      if (request.method === 'POST' && path === '/ticket') {
+        const p = await this.load();
+        if (!p) return json({ error: 'not_found' }, 404);
+        const body = await readBody(request).catch(() => ({}));
+        const clientKey = String((body && body.clientKey) || '').slice(0, 80);
+        p.clientTickets = p.clientTickets || {};
+        if (clientKey && p.clientTickets[clientKey]) {
+          const ticket = p.clientTickets[clientKey];
+          if (ticket <= (p.lastIssued || 0)) {
+            return json({ ticket, place: publicPlace(p), reused: true });
+          }
+          delete p.clientTickets[clientKey];
+        }
+        if ((p.lastIssued || 0) >= 9999) return json({ error: 'queue_full' }, 409);
+        p.lastIssued = (p.lastIssued || 0) + 1;
+        if (clientKey) p.clientTickets[clientKey] = p.lastIssued;
+        const keys = Object.keys(p.clientTickets);
+        if (keys.length > 200) {
+          for (const old of keys.slice(0, keys.length - 200)) delete p.clientTickets[old];
+        }
+        await this.save(p);
+        return json({ ticket: p.lastIssued, place: publicPlace(p) });
+      }
+
+      if (request.method === 'POST' && path === '/verify') {
+        const p = await this.load();
+        if (!p) return json({ error: 'not_found' }, 404);
+        const body = await readBody(request).catch(() => ({}));
+        if (!authorized(p, body)) return json({ error: 'forbidden' }, 403);
+        return json({ ok: true, ...publicPlace(p), staffToken: p.staffToken });
+      }
+
+      const actionMatch = path.match(/^\/(next|prev|reset|set)$/);
+      if (request.method === 'POST' && actionMatch) {
+        const p = await this.load();
+        if (!p) return json({ error: 'not_found' }, 404);
+        const body = await readBody(request).catch(() => null);
+        if (!body) return json({ error: 'bad_json' }, 400);
+        if (!authorized(p, body)) return json({ error: 'forbidden' }, 403);
+
+        const action = actionMatch[1];
+        if (action === 'next') {
+          if (p.current < p.lastIssued) p.current += 1;
+        } else if (action === 'prev') {
+          if (p.current > 0) p.current -= 1;
+        } else if (action === 'reset') {
+          p.current = 0;
+          p.lastIssued = 0;
+        } else if (action === 'set') {
+          const n = Number(body.current);
+          if (Number.isFinite(n) && n >= 0 && n <= 9999) p.current = Math.min(Math.floor(n), p.lastIssued);
+        }
+        await this.save(p);
+        return json(publicPlace(p));
+      }
+
+      if ((request.method === 'PATCH' || request.method === 'POST') && path === '/name') {
+        const p = await this.load();
+        if (!p) return json({ error: 'not_found' }, 404);
+        const body = await readBody(request).catch(() => null);
+        if (!body) return json({ error: 'bad_json' }, 400);
+        if (!authorized(p, body)) return json({ error: 'forbidden' }, 403);
+        const name = String(body.name || '').trim().slice(0, 60);
+        if (!name) return json({ error: 'name_required' }, 400);
+        p.name = name;
+        await this.save(p);
+        return json(publicPlace(p));
+      }
+
+      return json({ error: 'not_found' }, 404);
+    } catch (e) {
+      return json({ error: e && e.message === 'too_large' ? 'too_large' : 'server_error' }, e && e.message === 'too_large' ? 413 : 500);
+    }
+  }
+}
+
+async function createPlace(request, env) {
+  const body = await readBody(request).catch(() => null);
+  if (!body) return json({ error: 'bad_json' }, 400);
+  const name = String(body.name || '').trim().slice(0, 60);
+  if (!name) return json({ error: 'name_required' }, 400);
+  const type = ['clinic', 'barber', 'restaurant', 'government', 'other'].includes(body.type) ? body.type : 'other';
+
+  let code = '';
+  for (let i = 0; i < 50; i++) {
+    const candidate = makeCode();
+    const stub = env.QUEUE.get(env.QUEUE.idFromName(candidate));
+    const exists = await stub.fetch(new Request('https://queue.internal/exists'));
+    if (!exists.ok) { code = candidate; break; }
+  }
+  if (!code) code = String(1000 + Math.floor(Math.random() * 9000));
+
+  const place = {
+    code,
+    name,
+    type,
+    current: 0,
+    lastIssued: 0,
+    pin: makePin(),
+    staffToken: hex(crypto.getRandomValues(new Uint8Array(8))),
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+  };
+
+  const stub = env.QUEUE.get(env.QUEUE.idFromName(code));
+  await stub.fetch(new Request('https://queue.internal/init', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(place),
+  }));
+
+  return json({ ...publicPlace(place), pin: place.pin, staffToken: place.staffToken }, 201);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (!url.pathname.startsWith('/api/')) {
+      if (env.ASSETS) return env.ASSETS.fetch(request);
+      return new Response('Not found', { status: 404 });
+    }
+
+    if (url.pathname === '/api/health') {
+      return json({ ok: true, runtime: 'cloudflare-worker', storage: 'durable-objects', ttlHours: 24 });
+    }
+
+    if (url.pathname === '/api/places' && request.method === 'POST') {
+      return createPlace(request, env);
+    }
+
+    const match = url.pathname.match(/^\/api\/places\/([A-Za-z0-9_-]+)(\/.*)?$/);
+    if (!match) return json({ error: 'not_found' }, 404);
+
+    const code = match[1];
+    const rest = match[2] || '/';
+    const stub = env.QUEUE.get(env.QUEUE.idFromName(code));
+    const init = {
+      method: request.method,
+      headers: request.headers,
+      body: request.method === 'GET' || request.method === 'HEAD' ? null : await request.text(),
+    };
+    const internalRequest = new Request(`https://queue.internal${rest}${url.search}`, init);
+    return stub.fetch(internalRequest);
+  },
+};

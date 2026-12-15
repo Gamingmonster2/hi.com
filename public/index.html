@@ -166,7 +166,7 @@
             <div class="dropdown" id="topMenu" role="menu" hidden>
               <button class="dropdown-item" role="menuitem" id="menuCopyLink" data-i18n="menu.copyLink">نسخ رابط المكان</button>
               <button class="dropdown-item" role="menuitem" id="menuCopyCode" data-i18n="menu.copyCode">نسخ الكود</button>
-              <button class="dropdown-item" role="menuitem" id="menuToggleTheme" data-i18n="menu.theme">تبديل المظهر</button>
+              <button class="dropdown-item" role="menuitem" id="menuToggleTheme" data-i18n="menu.theme">تبديل المظهر (ليلي/نهاري)</button>
               <button class="dropdown-item" role="menuitem" id="menuToggleLang" data-i18n="menu.lang">English</button>
               <div class="dropdown-sep"></div>
               <button class="dropdown-item danger" role="menuitem" id="menuClearLocal" data-i18n="menu.clear">مسح بيانات هذا الجهاز</button>
@@ -179,15 +179,15 @@
         <div class="content-wrap">
           <div class="welcome-card">
             <div class="welcome-card-inner">
-              <p class="eyebrow" data-i18n="hero.eyebrow">ظ†ط¸ط§ظ… ط¯ظˆط± ط¨ط³ظٹط· ظ„ظ„ط£ظ…ط§ظƒظ† ط§ظ„ط­ظ‚ظٹظ‚ظٹط©</p>
-              <h2 class="welcome-title"><span data-i18n="hero.title1">ط§ط¹ط±ظپ ط¯ظˆط±ظƒ</span> <span class="welcome-title-accent" data-i18n="hero.title2">ط¨ط¯ظˆظ† ظ…ط§ طھط³ط£ظ„.</span></h2>
-              <p class="welcome-lead" data-i18n="hero.lead">ط£ط¯ط®ظ„ ظƒظˆط¯ ط§ظ„ظ…ظƒط§ظ† ط£ظˆ ط§ظ…ط³ط­ QRطŒ ظˆطھط§ط¨ط¹ ط¯ظˆط±ظƒ ظ…ظ† ظ‡ط§طھظپظƒ. ظ„ط§ ط­ط³ط§ط¨. ظ„ط§ طھط·ط¨ظٹظ‚. ظ„ط§ طھط¹ظ‚ظٹط¯.</p>
+              <p class="eyebrow" data-i18n="hero.eyebrow">نظام دور بسيط للأماكن الحقيقية</p>
+              <h2 class="welcome-title"><span data-i18n="hero.title1">اعرف دورك</span> <span class="welcome-title-accent" data-i18n="hero.title2">بدون ما تسأل.</span></h2>
+              <p class="welcome-lead" data-i18n="hero.lead">امسح الكود فيعطيك رقمك فوراً، أو اكتب الكود يدوياً وتابع دورك من هاتفك. لا حساب. لا تطبيق. لا تعقيد.</p>
               <div class="welcome-actions">
                 <button class="btn btn-primary" id="heroCreateBtn" type="button">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-                  <span data-i18n="hero.create">ط¥ظ†ط´ط§ط، طµظپط­ط© ط¯ظˆط±</span>
+                  <span data-i18n="hero.create">إنشاء صفحة دور</span>
                 </button>
-                <button class="btn btn-soft" id="heroHowBtn" type="button" data-i18n="hero.how">ظƒظٹظپ ظٹط¹ظ…ظ„طں</button>
+                <button class="btn btn-soft" id="heroHowBtn" type="button" data-i18n="hero.how">كيف يعمل؟</button>
               </div>
             </div>
             <div class="welcome-mark" aria-hidden="true">
@@ -204,49 +204,49 @@
           <div class="home-grid">
             <div class="panel panel-primary">
               <div class="panel-head">
-                <span class="panel-kicker" data-i18n="join.kicker">ظ„ظ„ط²ط¨ظˆظ†</span>
-                <h2 class="panel-title" data-i18n="join.title">ط§ط¯ط®ظ„ ط¨ظƒظˆط¯ ط§ظ„ظ…ظƒط§ظ†</h2>
-                <p class="panel-sub" data-i18n="join.sub">ط£ط¯ط®ظ„ ط§ظ„ظƒظˆط¯ ط§ظ„ط°ظٹ ط£ط¹ط·ط§ظƒ ط¥ظٹط§ظ‡ ط§ظ„ظ…ظƒط§ظ† ظ„ظ…طھط§ط¨ط¹ط© ط§ظ„ط¯ظˆط± ط£ظˆ ط£ط®ط° ط±ظ‚ظ….</p>
+                <span class="panel-kicker" data-i18n="join.kicker">للزبون</span>
+                <h2 class="panel-title" data-i18n="join.title">ادخل بكود المكان</h2>
+                <p class="panel-sub" data-i18n="join.sub">اكتب الكود الذي أعطاك إياه المكان، أو امسح QR وسيأخذ رقمه تلقائياً.</p>
               </div>
               <form class="join-form" id="joinForm" novalidate>
-                <label class="field-label" for="joinCodeInput" data-i18n="join.label">ظƒظˆط¯ ط§ظ„ظ…ظƒط§ظ†</label>
+                <label class="field-label" for="joinCodeInput" data-i18n="join.label">كود المكان</label>
                 <div class="code-input-wrap">
                   <input class="code-input" id="joinCodeInput" inputmode="numeric" autocomplete="off" placeholder="23" maxlength="10" dir="ltr">
                   <button class="btn btn-primary" type="submit" id="joinBtn">
-                    <span data-i18n="join.button">ط¯ط®ظˆظ„</span>
+                    <span data-i18n="join.button">دخول</span>
                     <svg class="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                   </button>
                 </div>
               </form>
               <div class="recent-places" id="recentPlaces" hidden>
-                <p class="recent-label" data-i18n="join.recent">ط£ظ…ط§ظƒظ† ط²ط±طھظ‡ط§ ظ…ط¤ط®ط±ط§ظ‹</p>
+                <p class="recent-label" data-i18n="join.recent">أماكن زرتها مؤخراً</p>
                 <div class="recent-list" id="recentChips"></div>
               </div>
             </div>
 
             <div class="panel panel-secondary">
               <div class="panel-head">
-                <span class="panel-kicker" data-i18n="create.kicker">ظ„ظ„ظ…ظƒط§ظ† / ط§ظ„ط¹ظٹط§ط¯ط© / ط§ظ„ظ…ط­ظ„</span>
-                <h2 class="panel-title" data-i18n="create.title">ط£ظ†ط´ط¦ طµظپط­ط© ط¯ظˆط± ظ„ظ…ظƒط§ظ†ظƒ</h2>
-                <p class="panel-sub" data-i18n="create.sub">طµظپط­ط© ظˆط§ط­ط¯ط© ط¨ط±ظ‚ظ… ظˆظƒظˆط¯ ظˆQR. ط¬ط§ظ‡ط²ط© ط®ظ„ط§ظ„ ط«ظˆط§ظ†ظچ.</p>
+                <span class="panel-kicker" data-i18n="create.kicker">للمكان / العيادة / المحل</span>
+                <h2 class="panel-title" data-i18n="create.title">أنشئ صفحة دور لمكانك</h2>
+                <p class="panel-sub" data-i18n="create.sub">صفحة واحدة برقم وكود وQR. جاهزة خلال ثوانٍ.</p>
               </div>
               <form class="create-form" id="createForm" novalidate>
-                <label class="field-label" for="placeName" data-i18n="create.label">ط§ط³ظ… ط§ظ„ظ…ظƒط§ظ†</label>
-                <input class="text-input" id="placeName" type="text" autocomplete="organization" placeholder="ظ…ط«ط§ظ„: ط¹ظٹط§ط¯ط© ط§ظ„ط§ط¨طھط³ط§ظ…ط©" maxlength="60">
-                <label class="field-label field-label-gap" for="placeType" data-i18n="create.typeLabel">ظ†ظˆط¹ ط§ظ„ظ…ظƒط§ظ† (ظ„ظ„ظ…ط¸ظ‡ط± ط§ظ„ظ…ظ†ط§ط³ط¨)</label>
+                <label class="field-label" for="placeName" data-i18n="create.label">اسم المكان</label>
+                <input class="text-input" id="placeName" type="text" autocomplete="organization" placeholder="مثال: عيادة الابتسامة" maxlength="60">
+                <label class="field-label field-label-gap" for="placeType" data-i18n="create.typeLabel">نوع المكان (للمظهر المناسب)</label>
                 <div class="type-select-wrap">
                   <select class="text-input type-select" id="placeType">
-                    <option value="clinic" data-i18n="type.clinic">ط¹ظٹط§ط¯ط© / طµط­ط©</option>
-                    <option value="barber" data-i18n="type.barber">ط­ظ„ط§ظ‚ / طµط§ظ„ظˆظ†</option>
-                    <option value="restaurant" data-i18n="type.restaurant">ظ…ط·ط¹ظ… / ظƒط§ظپظٹظ‡ / ط·ظ„ط¨ط§طھ</option>
-                    <option value="government" data-i18n="type.government">ط¬ظ‡ط© ط®ط¯ظ…ط© / ط­ظƒظˆظ…ظٹ</option>
-                    <option value="other" data-i18n="type.other">ط£ط®ط±ظ‰</option>
+                    <option value="clinic" data-i18n="type.clinic">عيادة / صحة</option>
+                    <option value="barber" data-i18n="type.barber">حلاق / صالون</option>
+                    <option value="restaurant" data-i18n="type.restaurant">مطعم / كافيه / طلبات</option>
+                    <option value="government" data-i18n="type.government">جهة خدمة / حكومي</option>
+                    <option value="other" data-i18n="type.other">أخرى</option>
                   </select>
                 </div>
-                <p class="field-hint" data-i18n="create.hint">ظٹط¸ظ‡ط± ط§ظ„ط§ط³ظ… ظپظٹ طµظپط­ط© ط§ظ„ط²ط¨ط§ط¦ظ†. ظٹطھظ… ط­ظپط¸ظ‡ ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط² ط£ظٹط¶ط§ظ‹.</p>
+                <p class="field-hint" data-i18n="create.hint">يظهر الاسم في صفحة الزبائن. يتم حفظه على هذا الجهاز أيضاً.</p>
                 <p class="field-error" id="createError" role="status" aria-live="polite"></p>
                 <button class="btn btn-dark btn-full" type="submit" id="createBtn">
-                  <span data-i18n="create.button">ط¥ظ†ط´ط§ط، طµظپط­ط© ط§ظ„ط¯ظˆط±</span>
+                  <span data-i18n="create.button">إنشاء صفحة الدور</span>
                 </button>
               </form>
             </div>
@@ -255,15 +255,15 @@
           <div class="features-strip" id="howSection">
             <div class="feature-item">
               <div class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h4"/></svg></div>
-              <div><h3 data-i18n="how.1.title">ط§ظ„ظ…ظƒط§ظ† ظٹظ†ط´ط¦ طµظپط­ط©</h3><p data-i18n="how.1.text">ظٹط³ط¬ظ‘ظ„ ط§ط³ظ… ط§ظ„ظ…ظƒط§ظ† ظˆظٹط­طµظ„ ط¹ظ„ظ‰ ظƒظˆط¯ ظˆط±ظ…ط² QR.</p></div>
+              <div><h3 data-i18n="how.1.title">المكان ينشئ صفحة</h3><p data-i18n="how.1.text">يسجّل اسم المكان ويحصل على كود ورمز QR يطبعه على المكتب.</p></div>
             </div>
             <div class="feature-item">
               <div class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-              <div><h3 data-i18n="how.2.title">ط§ظ„ط²ط¨ظˆظ† ظٹط£ط®ط° ط±ظ‚ظ…</h3><p data-i18n="how.2.text">ظٹظ…ط³ط­ ط§ظ„ظƒظˆط¯ ط£ظˆ ظٹظƒطھط¨ظ‡ ظˆظٹطھط§ط¨ط¹ ظ…ظ† ظ‡ط§طھظپظ‡.</p></div>
+              <div><h3 data-i18n="how.2.title">الزبون يأخذ رقم</h3><p data-i18n="how.2.text">يمسح الكود فيُعطى رقمه فوراً، أو يكتب الكود يدوياً.</p></div>
             </div>
             <div class="feature-item">
               <div class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M9 17a3 3 0 0 0 6 0"/></svg></div>
-              <div><h3 data-i18n="how.3.title">ظٹطµظ„ ط¥ط´ط¹ط§ط± ط¹ظ†ط¯ ط¯ظˆط±ظ‡</h3><p data-i18n="how.3.text">ط­طھظ‰ ظ„ظˆ ظƒط§ظ† ط®ط§ط±ط¬ ط§ظ„ظ…ظƒط§ظ† â€” ظٹط¹ط±ظپ ظ…طھظ‰ ط¬ط§ط، ط¯ظˆط±ظ‡.</p></div>
+              <div><h3 data-i18n="how.3.title">يصل إشعار عند دوره</h3><p data-i18n="how.3.text">يرى رقمه وحالته على هاتفه، ويُنبَّه داخل الصفحة عندما يقترب دوره.</p></div>
             </div>
           </div>
         </div>
@@ -275,29 +275,29 @@
           <div class="place-top">
             <button class="back-link" id="backHome" type="button">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
-              <span data-i18n="nav.back">ط§ظ„ط±ط¦ظٹط³ظٹط©</span>
+              <span data-i18n="nav.back">الرئيسية</span>
             </button>
             <div class="place-top-actions">
-              <button class="chip-btn" id="copyPlaceLinkBtn" type="button" data-i18n="place.copyLink">ظ†ط³ط® ط§ظ„ط±ط§ط¨ط·</button>
+              <button class="chip-btn" id="copyPlaceLinkBtn" type="button" data-i18n="place.copyLink">نسخ الرابط</button>
             </div>
           </div>
 
           <div class="place-header">
             <div class="place-identity">
-              <p class="eyebrow" data-i18n="place.eyebrow">طµظپط­ط© ط§ظ„ط¯ظˆط±</p>
+              <p class="eyebrow" data-i18n="place.eyebrow">صفحة الدور</p>
               <div class="place-name-row">
-                <h1 class="place-name" id="placeNameDisplay">â€”</h1>
+                <h1 class="place-name" id="placeNameDisplay">—</h1>
                 <button class="icon-btn" id="editNameBtn" type="button" title="Edit name" aria-label="Edit place name">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </button>
               </div>
               <div class="place-name-edit" id="placeNameEdit" hidden>
                 <input class="text-input text-input-sm" id="placeNameInput" type="text" maxlength="60">
-                <button class="btn btn-primary btn-sm" id="saveNameBtn" type="button" data-i18n="place.saveName">ط­ظپط¸</button>
+                <button class="btn btn-primary btn-sm" id="saveNameBtn" type="button" data-i18n="place.saveName">حفظ</button>
               </div>
               <p class="place-meta">
-                <span data-i18n="place.codeLabel">ظƒظˆط¯ ط§ظ„ظ…ظƒط§ظ†</span>
-                <span class="place-code-badge" id="placeCodeBadge">â€”</span>
+                <span data-i18n="place.codeLabel">كود المكان</span>
+                <span class="place-code-badge" id="placeCodeBadge">—</span>
               </p>
             </div>
           </div>
@@ -306,54 +306,54 @@
             <div class="panel panel-display">
               <div class="panel-head panel-head-row">
                 <div>
-                  <span class="panel-kicker" data-i18n="display.kicker">ظ„ظ„ط²ط¨ظˆظ†</span>
-                  <h2 class="panel-title" data-i18n="display.title">طھط§ط¨ط¹ ط¯ظˆط±ظƒ</h2>
+                  <span class="panel-kicker" data-i18n="display.kicker">للزبون</span>
+                  <h2 class="panel-title" data-i18n="display.title">تابع دورك</h2>
                 </div>
                 <div class="mode-switch" role="tablist" aria-label="View mode">
-                  <button class="mode-btn active" role="tab" aria-selected="true" data-mode="customer" id="modeCustomer" data-i18n="display.modeCustomer">ط²ط¨ظˆظ†</button>
-                  <button class="mode-btn" role="tab" aria-selected="false" data-mode="screen" id="modeScreen" data-i18n="display.modeScreen">ط´ط§ط´ط©</button>
+                  <button class="mode-btn active" role="tab" aria-selected="true" data-mode="customer" id="modeCustomer" data-i18n="display.modeCustomer">زبون</button>
+                  <button class="mode-btn" role="tab" aria-selected="false" data-mode="screen" id="modeScreen" data-i18n="display.modeScreen">شاشة</button>
                 </div>
               </div>
 
               <div class="now-serving-card">
-                <p class="now-label" data-i18n="display.nowServing">ط§ظ„ط±ظ‚ظ… ط§ظ„ط­ط§ظ„ظٹ</p>
+                <p class="now-label" data-i18n="display.nowServing">الرقم الحالي</p>
                 <div class="now-number" id="currentNumber">0</div>
-                <p class="now-hint" id="nowHint" data-i18n="display.nowHint">ظ„ظ… ظٹط¨ط¯ط£ ط§ظ„ظ†ط¯ط§ط، ط¨ط¹ط¯</p>
+                <p class="now-hint" id="nowHint" data-i18n="display.nowHint">لم يبدأ النداء بعد</p>
               </div>
 
               <div class="customer-action" id="customerAction">
                 <button class="btn btn-primary btn-xl btn-full" id="takeNumberBtn" type="button">
-                  <span data-i18n="display.takeNumber">ط®ط° ط±ظ‚ظ… ط¯ظˆط±</span>
+                  <span data-i18n="display.takeNumber">خذ رقم دور</span>
                 </button>
-                <p class="action-note" data-i18n="display.takeNote">ط§ط¶ط؛ط· ظ…ط±ط© ظˆط§ط­ط¯ط© ظ„ظ„ط­طµظˆظ„ ط¹ظ„ظ‰ ط±ظ‚ظ…ظƒ.</p>
+                <p class="action-note" data-i18n="display.takeNote">اضغط مرة واحدة للحصول على رقمك. أمّا الرابط من QR فيأخذ الرقم تلقائياً.</p>
               </div>
 
               <div class="my-ticket" id="myTicket" hidden>
                 <div class="my-ticket-inner">
-                  <p class="my-ticket-label" data-i18n="display.yourNumber">ط±ظ‚ظ…ظƒ</p>
-                  <div class="my-ticket-number" id="myTicketNumber">â€”</div>
+                  <p class="my-ticket-label" data-i18n="display.yourNumber">رقمك</p>
+                  <div class="my-ticket-number" id="myTicketNumber">—</div>
                   <div class="my-ticket-status" id="myTicketStatus">
-                    <span class="status-pill waiting" id="myTicketPill" data-i18n="display.waiting">ط¨ط§ظ†طھط¸ط§ط± ط¯ظˆط±ظƒ</span>
+                    <span class="status-pill waiting" id="myTicketPill" data-i18n="display.waiting">بانتظار دورك</span>
                   </div>
                   <p class="my-ticket-detail" id="myTicketDetail"></p>
                 </div>
                 <div class="ticket-actions">
                   <button class="btn btn-soft btn-full" id="enableNotifyBtn" type="button">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M9 17a3 3 0 0 0 6 0"/></svg>
-                    <span id="enableNotifyLabel" data-i18n="display.enableNotify">ظپط¹ظ‘ظ„ ط§ظ„طھظ†ط¨ظٹظ‡ ط¹ظ†ط¯ظ…ط§ ظٹظ‚طھط±ط¨ ط¯ظˆط±ظƒ</span>
+                    <span id="enableNotifyLabel" data-i18n="display.enableNotify">تنبيه اختياري عند اقتراب دورك</span>
                   </button>
-                  <p class="ticket-note" id="notifyNote" data-i18n="display.notifyNote">ط§طھط±ظƒ ط§ظ„طµظپط­ط© ظ…ظپطھظˆط­ط© ط¹ظ„ظ‰ ظ‡ط§طھظپظƒ. ط³ظ†ظ†ط¨ظ‘ظ‡ظƒ ط¹ظ†ط¯ظ…ط§ ظٹظ‚طھط±ط¨ ط¯ظˆط±ظƒ ط­طھظ‰ ظ„ظˆ ظƒظ†طھ ط®ط§ط±ط¬ ط§ظ„ظ…ظƒط§ظ†.</p>
+                  <p class="ticket-note" id="notifyNote" data-i18n="display.notifyNote">سننبّهك داخل الصفحة عندما يقترب دورك. أبقِ الصفحة مفتوحة أثناء الانتظار.</p>
                 </div>
               </div>
 
               <div class="stats-row">
                 <div class="stat">
                   <span class="stat-value" id="statLast">0</span>
-                  <span class="stat-label" data-i18n="display.lastIssued">ط¢ط®ط± ط±ظ‚ظ…</span>
+                  <span class="stat-label" data-i18n="display.lastIssued">آخر رقم</span>
                 </div>
                 <div class="stat">
                   <span class="stat-value" id="statWaiting">0</span>
-                  <span class="stat-label" data-i18n="display.waitingCount">ط¨ط§ظ„ط§ظ†طھط¸ط§ط±</span>
+                  <span class="stat-label" data-i18n="display.waitingCount">بالانتظار</span>
                 </div>
               </div>
             </div>
@@ -361,17 +361,17 @@
             <div class="panel panel-staff">
               <div class="panel-head panel-head-row">
                 <div>
-                  <span class="panel-kicker" data-i18n="staff.kicker">ظ„ظ„ظ…ظˆط¸ظپ / طµط§ط­ط¨ ط§ظ„ظ…ظƒط§ظ†</span>
-                  <h2 class="panel-title" data-i18n="staff.title">ظ„ظˆط­ط© ط§ظ„طھط­ظƒظ…</h2>
+                  <span class="panel-kicker" data-i18n="staff.kicker">للموظف / صاحب المكان</span>
+                  <h2 class="panel-title" data-i18n="staff.title">لوحة التحكم</h2>
                 </div>
-                <button class="chip-btn" id="staffLockBtn" type="button" data-i18n="staff.locked">ظ…ظ‚ظپظ„ط©</button>
+                <button class="chip-btn" id="staffLockBtn" type="button" data-i18n="staff.locked">مقفلة</button>
               </div>
 
               <div class="staff-lock" id="staffLock">
-                <p class="staff-lock-text" data-i18n="staff.lockText">ط£ط¯ط®ظ„ ط±ظ…ط² PIN ظ„ظ„طھط­ظƒظ… ظپظٹ ط§ظ„ط£ط±ظ‚ط§ظ… (ظٹط¸ظ‡ط± ط¹ظ†ط¯ ط¥ظ†ط´ط§ط، ط§ظ„طµظپط­ط©).</p>
+                <p class="staff-lock-text" data-i18n="staff.lockText">أدخل رمز PIN للتحكم في الأرقام (يظهر عند إنشاء الصفحة).</p>
                 <div class="pin-row">
                   <input class="text-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" maxlength="12" dir="ltr">
-                  <button class="btn btn-dark" id="unlockBtn" type="button" data-i18n="staff.unlock">ظپطھط­</button>
+                  <button class="btn btn-dark" id="unlockBtn" type="button" data-i18n="staff.unlock">فتح</button>
                 </div>
                 <p class="field-error" id="pinError" role="status" aria-live="polite"></p>
               </div>
@@ -379,41 +379,41 @@
               <div class="staff-controls" id="staffControls" hidden>
                 <div class="staff-now">
                   <div>
-                    <p class="staff-now-label" data-i18n="staff.current">ط§ظ„ط±ظ‚ظ… ط§ظ„ط­ط§ظ„ظٹ</p>
+                    <p class="staff-now-label" data-i18n="staff.current">الرقم الحالي</p>
                     <div class="staff-now-number" id="staffCurrentNumber">0</div>
                   </div>
                   <div class="staff-now-meta">
-                    <span data-i18n="staff.nextLabel">ط§ظ„طھط§ظ„ظٹ</span>
+                    <span data-i18n="staff.nextLabel">التالي</span>
                     <strong id="staffNextNumber">1</strong>
                   </div>
                 </div>
 
                 <div class="control-grid">
                   <button class="btn btn-primary btn-xl control-main" id="nextBtn" type="button">
-                    <span data-i18n="staff.next">ظ†ط¯ط§ط، ط§ظ„ط±ظ‚ظ… ط§ظ„طھط§ظ„ظٹ</span>
+                    <span data-i18n="staff.next">نداء الرقم التالي</span>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                   </button>
-                  <button class="btn btn-soft" id="repeatBtn" type="button" data-i18n="staff.repeat">ط¥ط¹ط§ط¯ط© ط§ظ„ظ†ط¯ط§ط،</button>
-                  <button class="btn btn-soft" id="prevBtn" type="button" data-i18n="staff.prev">ط±ط¬ظˆط¹ ط±ظ‚ظ…</button>
+                  <button class="btn btn-soft" id="repeatBtn" type="button" data-i18n="staff.repeat">إعادة النداء</button>
+                  <button class="btn btn-soft" id="prevBtn" type="button" data-i18n="staff.prev">رجوع رقم</button>
                 </div>
 
                 <div class="control-secondary">
-                  <button class="btn btn-ghost-danger" id="resetBtn" type="button" data-i18n="staff.reset">طھطµظپظٹط± ط·ط§ط¨ظˆط± ط§ظ„ظٹظˆظ…</button>
+                  <button class="btn btn-ghost-danger" id="resetBtn" type="button" data-i18n="staff.reset">تصفير طابور اليوم</button>
                 </div>
-                <p class="staff-note" data-i18n="staff.note">ط§ط¶ط؛ط· "ط§ظ„طھط§ظ„ظٹ" ط¹ظ†ط¯ظ…ط§ ظٹط¬ظ‡ط² ط§ظ„ط¯ظˆط± ط§ظ„طھط§ظ„ظٹ. ظٹط¹ظ…ظ„ ظ…ظ† ط§ظ„ظ‡ط§طھظپ ط£ظˆ ط§ظ„ظƒظ…ط¨ظٹظˆطھط±.</p>
+                <p class="staff-note" data-i18n="staff.note">اضغط "التالي" عندما يجهز الدور التالي. يعمل من الهاتف أو الكمبيوتر.</p>
 
                 <div class="device-link-box">
-                  <p class="device-link-title" data-i18n="staff.deviceTitle">ط±ط¨ط· ط¬ظ‡ط§ط² ط§ظ„ظ…ظˆط¸ظپ (ط¨ط¯ظˆظ† ط·ط¨ط§ط¹ط©)</p>
-                  <p class="device-link-text" data-i18n="staff.deviceText">ط§ظپطھط­ ظ‡ط°ط§ ط§ظ„ط±ط§ط¨ط· ط¹ظ„ظ‰ ظ‡ط§طھظپ/ظƒظ…ط¨ظٹظˆطھط± ط§ظ„ظ…ظˆط¸ظپ ظ„ظٹطھظ… ط±ط¨ط· ظ„ظˆط­ط© ط§ظ„طھط­ظƒظ… طھظ„ظ‚ط§ط¦ظٹط§ظ‹. ظ„ط§ طھط´ط§ط±ظƒظ‡ ظ…ط¹ ط§ظ„ط²ط¨ط§ط¦ظ†.</p>
+                  <p class="device-link-title" data-i18n="staff.deviceTitle">ربط جهاز الموظف (بدون طباعة)</p>
+                  <p class="device-link-text" data-i18n="staff.deviceText">افتح هذا الرابط على هاتف/كمبيوتر الموظف ليتم ربط لوحة التحكم تلقائياً. لا تشاركه مع الزبائن.</p>
                   <div class="share-link-row">
                     <input class="share-link-input" id="staffLinkInput" type="text" readonly dir="ltr">
-                    <button class="btn btn-dark btn-sm" id="copyStaffLinkBtn" type="button" data-i18n="staff.copyDeviceLink">ظ†ط³ط® ط±ط§ط¨ط· ط§ظ„ظ…ظˆط¸ظپ</button>
+                    <button class="btn btn-dark btn-sm" id="copyStaffLinkBtn" type="button" data-i18n="staff.copyDeviceLink">نسخ رابط الموظف</button>
                   </div>
                   <div class="staff-qr-wrap">
                     <div class="qr-frame qr-frame-sm">
                       <div id="staffQrCanvas" class="qr-canvas qr-canvas-sm"></div>
                     </div>
-                    <p class="ticket-note" data-i18n="staff.deviceQrNote">ط§ظ…ط³ط­ ظ‡ط°ط§ ط§ظ„ظƒظˆط¯ ظ…ظ† ط¬ظ‡ط§ط² ط§ظ„ظ…ظˆط¸ظپ ظ„ظپطھط­ ظ„ظˆط­ط© ط§ظ„طھط­ظƒظ… ظ…ط¨ط§ط´ط±ط©.</p>
+                    <p class="ticket-note" data-i18n="staff.deviceQrNote">امسح هذا الكود من جهاز الموظف لفتح لوحة التحكم مباشرة.</p>
                   </div>
                 </div>
               </div>
@@ -423,19 +423,19 @@
           <div class="panel panel-share">
             <div class="share-grid">
               <div class="share-info">
-                <p class="eyebrow" data-i18n="share.eyebrow">ظ…ط´ط§ط±ظƒط© ط§ظ„ظ…ظƒط§ظ†</p>
-                <h2 class="section-title share-title" data-i18n="share.title">ط±ظ…ط² QR ط¬ط§ظ‡ط² ظ„ظ„ط·ط¨ط§ط¹ط©</h2>
-                <p class="share-text" data-i18n="share.text">ط§ط·ط¨ط¹ ط§ظ„ظƒظˆط¯ ظˆط¶ط¹ظ‡ ط¹ظ„ظ‰ ط§ظ„ظ…ظƒطھط¨ ط£ظˆ ط§ظ„ظ…ط¯ط®ظ„. ط§ظ„ط²ط¨ظˆظ† ظٹظ…ط³ط­ظ‡ ط£ظˆ ظٹظƒطھط¨ ط§ظ„ظƒظˆط¯ ظٹط¯ظˆظٹط§ظ‹ â€” ظ„ط§ ظٹط­طھط§ط¬ ظƒط§ظ…ظٹط±ط§.</p>
+                <p class="eyebrow" data-i18n="share.eyebrow">مشاركة المكان</p>
+                <h2 class="section-title share-title" data-i18n="share.title">رمز QR جاهز للطباعة</h2>
+                <p class="share-text" data-i18n="share.text">اطبع الكود وضعه على المكتب أو المدخل. بمسحها يُعطى الزبون رقمه تلقائياً، ويمكنه أيضاً كتابة الكود يدوياً.</p>
                 <div class="share-link-box">
-                  <span class="share-link-label" data-i18n="share.linkLabel">ط±ط§ط¨ط· ط§ظ„ظ…ظƒط§ظ†</span>
+                  <span class="share-link-label" data-i18n="share.linkLabel">رابط المكان</span>
                   <div class="share-link-row">
                     <input class="share-link-input" id="shareLinkInput" type="text" readonly dir="ltr">
-                    <button class="btn btn-dark btn-sm" id="copyLinkBtn2" type="button" data-i18n="share.copy">ظ†ط³ط®</button>
+                    <button class="btn btn-dark btn-sm" id="copyLinkBtn2" type="button" data-i18n="share.copy">نسخ</button>
                   </div>
                 </div>
                 <div class="share-code-big">
-                  <span class="share-code-big-label" data-i18n="share.codeLabel">ط§ظ„ظƒظˆط¯ ط§ظ„ظٹط¯ظˆظٹ</span>
-                  <span class="share-code-big-value" id="shareCodeBig">â€”</span>
+                  <span class="share-code-big-label" data-i18n="share.codeLabel">الكود اليدوي</span>
+                  <span class="share-code-big-value" id="shareCodeBig">—</span>
                 </div>
               </div>
               <div class="share-qr">
@@ -443,27 +443,27 @@
                   <div id="qrCanvas" class="qr-canvas" aria-label="QR code"></div>
                 </div>
                 <p class="qr-caption" id="qrCaption">hi.com.ly</p>
-                <button class="btn btn-soft" id="downloadQrBtn" type="button" data-i18n="share.downloadQr">طھط­ظ…ظٹظ„ QR</button>
+                <button class="btn btn-soft" id="downloadQrBtn" type="button" data-i18n="share.downloadQr">تحميل QR</button>
               </div>
             </div>
           </div>
 
           <div class="panel panel-tools">
             <div class="panel-head">
-              <span class="panel-kicker" data-i18n="tools.kicker">ط£ط¯ظˆط§طھ</span>
-              <h2 class="panel-title" data-i18n="tools.title">ط¥ط¯ط§ط±ط© ط§ظ„ط¬ظ„ط³ط© ط¹ظ„ظ‰ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط²</h2>
-              <p class="panel-sub" data-i18n="tools.sub">ظٹطھظ… ط­ظپط¸ ط§ط³ظ… ط§ظ„ظ…ظƒط§ظ† ظˆط±ظ…ط² ط§ظ„ظ…ظˆط¸ظپ ظ…ط­ظ„ظٹط§ظ‹ ظپظٹ ظ…طھطµظپط­ظƒ ظپظ‚ط· ظ„طھط³ظ‡ظٹظ„ ط§ظ„ط¹ظˆط¯ط©.</p>
+              <span class="panel-kicker" data-i18n="tools.kicker">أدوات</span>
+              <h2 class="panel-title" data-i18n="tools.title">إدارة الجلسة على هذا الجهاز</h2>
+              <p class="panel-sub" data-i18n="tools.sub">تُحفظ بيانات هذا الجهاز في قاعدة بيانات المتصفح (IndexedDB) مع نسخة احتياطية في التخزين المحلي. لا تُحفظ أرقام الزبائن في كلاود فلير.</p>
             </div>
             <div class="tools-grid">
               <div class="tool-card">
-                <h3 data-i18n="tools.resetLocal.title">ظ…ط³ط­ ط¨ظٹط§ظ†ط§طھ ظ‡ط°ط§ ط§ظ„ط¬ظ‡ط§ط²</h3>
-                <p data-i18n="tools.resetLocal.text">ظٹظ…ط³ط­ ط§ظ„ط§ط³ظ… ط§ظ„ظ…ط­ظپظˆط¸ ظˆط±ظ…ط² ط§ظ„ظ…ظˆط¸ظپ ظˆط§ظ„ط£ظ…ط§ظƒظ† ط§ظ„ط£ط®ظٹط±ط© ظ…ظ† ظ‡ط°ط§ ط§ظ„ظ…طھطµظپط­.</p>
-                <button class="btn btn-ghost-danger" id="clearLocalBtn" type="button" data-i18n="tools.resetLocal.btn">ظ…ط³ط­ ط§ظ„ط¨ظٹط§ظ†ط§طھ ط§ظ„ظ…ط­ظ„ظٹط©</button>
+                <h3 data-i18n="tools.resetLocal.title">مسح بيانات هذا الجهاز</h3>
+                <p data-i18n="tools.resetLocal.text">يمسح الأسماء وأرقامك ورموز الموظفين والأماكن الأخيرة من قاعدة بيانات المتصفح والتخزين المحلي.</p>
+                <button class="btn btn-ghost-danger" id="clearLocalBtn" type="button" data-i18n="tools.resetLocal.btn">مسح البيانات المحلية</button>
               </div>
               <div class="tool-card">
-                <h3 data-i18n="tools.newPlace.title">ط¥ظ†ط´ط§ط، ظ…ظƒط§ظ† ط¬ط¯ظٹط¯</h3>
-                <p data-i18n="tools.newPlace.text">ط£ظ†ط´ط¦ طµظپط­ط© ط¯ظˆط± ط¬ط¯ظٹط¯ط© ظ„ظ…ظƒط§ظ† ط¢ط®ط± ط¨ظƒظˆط¯ ظ…ط®طھظ„ظپ.</p>
-                <a class="btn btn-soft" href="#/" data-route="home" data-i18n="tools.newPlace.btn">ظ…ظƒط§ظ† ط¬ط¯ظٹط¯</a>
+                <h3 data-i18n="tools.newPlace.title">إنشاء مكان جديد</h3>
+                <p data-i18n="tools.newPlace.text">أنشئ صفحة دور جديدة لمكان آخر بكود مختلف.</p>
+                <a class="btn btn-soft" href="#/" data-route="home" data-i18n="tools.newPlace.btn">مكان جديد</a>
               </div>
             </div>
           </div>
@@ -475,24 +475,24 @@
         <div class="content-wrap">
           <div class="panel panel-qrgen">
             <div class="panel-head">
-              <p class="eyebrow" data-i18n="qrgen.eyebrow">ط£ط¯ط§ط© ظ…ط¬ط§ظ†ظٹط©</p>
-              <h2 class="section-title" data-i18n="qrgen.title">ظ…ظˆظ„ظ‘ط¯ ط±ظ…ط² QR</h2>
-              <p class="panel-sub" data-i18n="qrgen.sub">ط£ظ†ط´ط¦ ط±ظ…ط² QR ظ„ط£ظٹ ط±ط§ط¨ط· ط£ظˆ ظƒظˆط¯ ظ…ظƒط§ظ†. ظٹط¹ظ…ظ„ ط¯ط§ط®ظ„ ط§ظ„ظ…ظˆظ‚ط¹ ظˆظ…ط¬ط§ظ†ط§ظ‹.</p>
+              <p class="eyebrow" data-i18n="qrgen.eyebrow">أداة مجانية</p>
+              <h2 class="section-title" data-i18n="qrgen.title">مولّد رمز QR</h2>
+              <p class="panel-sub" data-i18n="qrgen.sub">أنشئ رمز QR لأي رابط أو كود مكان. يعمل داخل الموقع ومجاناً.</p>
             </div>
             <div class="qrgen-grid">
               <div class="qrgen-form">
-                <label class="field-label" for="qrInput" data-i18n="qrgen.label">ط§ظ„ط±ط§ط¨ط· ط£ظˆ ط§ظ„ظ†طµ</label>
-                <textarea class="text-input qrgen-textarea" id="qrInput" rows="3" dir="ltr" placeholder="https://hi.com.ly/23"></textarea>
+                <label class="field-label" for="qrInput" data-i18n="qrgen.label">الرابط أو النص</label>
+                <textarea class="text-input qrgen-textarea" id="qrInput" rows="3" dir="ltr" placeholder="https://hi.com.ly/p/23?auto=1"></textarea>
                 <div class="qrgen-actions">
-                  <button class="btn btn-primary" id="genQrBtn" type="button" data-i18n="qrgen.generate">ط¥ظ†ط´ط§ط، QR</button>
-                  <button class="btn btn-soft" id="genQrForPlaceBtn" type="button" data-i18n="qrgen.usePlace">ط§ط³طھط®ط¯ظ… ط±ط§ط¨ط· ط§ظ„ظ…ظƒط§ظ† ط§ظ„ط­ط§ظ„ظٹ</button>
+                  <button class="btn btn-primary" id="genQrBtn" type="button" data-i18n="qrgen.generate">إنشاء QR</button>
+                  <button class="btn btn-soft" id="genQrForPlaceBtn" type="button" data-i18n="qrgen.usePlace">استخدم رابط المكان الحالي</button>
                 </div>
               </div>
               <div class="qrgen-preview">
                 <div class="qr-frame">
                   <div id="qrGenCanvas" class="qr-canvas"></div>
                 </div>
-                <button class="btn btn-soft" id="downloadQrGenBtn" type="button" data-i18n="share.downloadQr">طھط­ظ…ظٹظ„ QR</button>
+                <button class="btn btn-soft" id="downloadQrGenBtn" type="button" data-i18n="share.downloadQr">تحميل QR</button>
               </div>
             </div>
           </div>
