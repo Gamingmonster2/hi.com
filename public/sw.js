@@ -44,7 +44,8 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname.startsWith('/audio/')) {
     e.respondWith(
       caches.match(e.request).then((cached) => cached || fetch(e.request).then((res) => {
-        if (res.ok) {
+        const type = res.headers.get('content-type') || '';
+        if (res.ok && type.startsWith('audio/')) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});
         }
