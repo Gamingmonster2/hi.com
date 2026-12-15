@@ -246,6 +246,20 @@ export class QueueRoom {
         return json({ ok: true, ticket, place: publicPlace(p) });
       }
 
+      // Staff acknowledges a cancellation: the number stays cancelled, but the
+      // notice is cleared for every staff device.
+      if (request.method === 'POST' && path === '/cancel-ack') {
+        const p = await this.load();
+        if (!p) return json({ error: 'not_found' }, 404);
+        const body = await readBody(request).catch(() => null);
+        if (!body) return json({ error: 'bad_json' }, 400);
+        if (!authorized(p, body)) return json({ error: 'forbidden' }, 403);
+        const at = Number(body.at);
+        p.cancellations = (Array.isArray(p.cancellations) ? p.cancellations : []).filter(c => Number(c.at) !== at);
+        await this.save(p);
+        return json(publicPlace(p));
+      }
+
       if (request.method === 'POST' && path === '/dismiss') {
         const p = await this.load();
         if (!p) return json({ error: 'not_found' }, 404);

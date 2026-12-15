@@ -282,6 +282,23 @@ async function handleApi(req, res, url) {
     return json(res, 200, { ok: true, ticket, place: publicPlace(p) });
   }
 
+  const cancelAckMatch = pathname.match(/^\/api\/places\/([A-Za-z0-9_-]+)\/cancel-ack$/);
+  if (req.method === 'POST' && cancelAckMatch) {
+    const p = getPlace(cancelAckMatch[1]);
+    if (!p) return json(res, 404, { error: 'not_found' });
+    const body = await readBody(req).catch(() => null);
+    if (!body) return json(res, 400, { error: 'bad_json' });
+    const token = String(body.staffToken || '');
+    const pin = String(body.pin || '');
+    const ok = (token && token === p.staffToken) || (pin && pin === p.pin);
+    if (!ok) return json(res, 403, { error: 'forbidden' });
+    const at = Number(body.at);
+    p.cancellations = (Array.isArray(p.cancellations) ? p.cancellations : []).filter(c => Number(c.at) !== at);
+    touch(p);
+    broadcast(p);
+    return json(res, 200, publicPlace(p));
+  }
+
   const dismissMatch = pathname.match(/^\/api\/places\/([A-Za-z0-9_-]+)\/dismiss$/);
   if (req.method === 'POST' && dismissMatch) {
     const p = getPlace(dismissMatch[1]);

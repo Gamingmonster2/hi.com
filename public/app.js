@@ -88,6 +88,7 @@
       'display.newNumber': 'خذ رقم جديد',
       'display.reportMissed': 'أبلغ الموظف',
       'display.cancelTicket': 'إلغاء حجزي',
+      'display.cancelledNote': 'تم إلغاء رقمك. يمكنك أخذ رقم جديد إن أردت.',
       'display.enableNotify': 'تنبيه اختياري عند اقتراب دورك',
       'display.notifyEnabled': 'التنبيه مفعّل',
       'display.notifyNote': 'سننبّهك داخل الصفحة عندما يقترب دورك. أبقِ الصفحة مفتوحة أثناء الانتظار.',
@@ -102,6 +103,8 @@
       'staff.requestItem': 'الرقم {n} فاته الدور ويطلب الدخول',
       'staff.cancellations': 'إلغاءات الزبائن',
       'staff.cancelItem': 'ألغى الزبون الرقم {n}',
+      'staff.cancelledBanner': 'تم إلغاء الرقم {n}',
+      'staff.cancelAck': 'تم',
       'staff.requestDone': 'تم',
       'staff.issuedTitle': 'أرقام أصدرتها',
       'staff.callNow': 'نادِ الرقم {n} الآن',
@@ -126,6 +129,8 @@
       'share.copy': 'نسخ',
       'share.codeLabel': 'الكود اليدوي',
       'share.codeHint': 'هذا كود المكان؛ يدخله الزبون أو يمسح QR ليأخذ رقمه. ليس رقم الدور المطبوع.',
+      'share.displayLabel': 'رابط شاشة العرض',
+      'share.displayHint': 'افتحه في متصفح التلفاز أو شاشة الصالة: يعرض الأرقام فقط دون أسماء أو بيانات.',
       'share.downloadQr': 'تحميل QR',
       'tools.kicker': 'أدوات',
       'tools.title': 'إدارة الجلسة على هذا الجهاز',
@@ -166,6 +171,7 @@
       'err.codeRequired': 'أدخل كود المكان.',
       'err.notFound': 'لم نجد هذا المكان. تأكد من الكود أو أنشئ مكاناً جديداً.',
       'err.generic': 'حدث خطأ. حاول مرة أخرى.',
+      'app.error': 'حدث خطأ غير متوقع. إن تكرر، حدّث الصفحة.',
       'err.pin': 'رمز PIN غير صحيح.',
       'err.create': 'تعذر إنشاء الصفحة. حاول مرة أخرى.',
       'msg.created': 'تم إنشاء صفحة المكان.',
@@ -295,6 +301,7 @@
       'display.newNumber': 'Take a new number',
       'display.reportMissed': 'Tell the staff',
       'display.cancelTicket': 'Cancel my number',
+      'display.cancelledNote': 'Your number was cancelled. You can take a new one if you want.',
       'display.enableNotify': 'Optional alert when your turn is near',
       'display.notifyEnabled': 'Notifications enabled',
       'display.notifyNote': 'We will alert you inside this page when your turn is near. Keep it open while you wait.',
@@ -309,6 +316,8 @@
       'staff.requestItem': 'Number {n} missed the turn and asks to enter',
       'staff.cancellations': 'Customer cancellations',
       'staff.cancelItem': 'Customer cancelled number {n}',
+      'staff.cancelledBanner': 'Number {n} was cancelled',
+      'staff.cancelAck': 'Done',
       'staff.requestDone': 'Done',
       'staff.issuedTitle': 'Numbers you issued',
       'staff.callNow': 'Call number {n} now',
@@ -333,6 +342,8 @@
       'share.copy': 'Copy',
       'share.codeLabel': 'Manual code',
       'share.codeHint': 'This is the place code; the customer enters it or scans the QR to get a number. It is not a printed turn number.',
+      'share.displayLabel': 'Display screen link',
+      'share.displayHint': 'Open it on the TV browser or the lobby screen: it shows numbers only, no names or data.',
       'share.downloadQr': 'Download QR',
       'tools.kicker': 'Tools',
       'tools.title': 'Manage this device session',
@@ -373,6 +384,7 @@
       'err.codeRequired': 'Enter the place code.',
       'err.notFound': 'We could not find this place. Check the code, or create a new place.',
       'err.generic': 'Something went wrong. Please try again.',
+      'app.error': 'Something unexpected happened. If it repeats, reload the page.',
       'err.pin': 'Incorrect PIN.',
       'err.create': 'Could not create the page. Please try again.',
       'msg.created': 'The place page was created.',
@@ -424,6 +436,7 @@
   const $$ = (s, ctx=document) => Array.from(ctx.querySelectorAll(s));
 
   const DAY_MS = 24 * 60 * 60 * 1000;
+  const APP_VERSION = 'v3';
 
   const state = {
     lang: localStorage.getItem('hi_lang') || 'ar',
@@ -439,8 +452,10 @@
     notifiedTurn: false,
     audioReady: false,
     lastRecallSeq: null,
+    lastCancelSeq: null,
     lastStaffCurrent: null,
     reportedTicket: null,
+    pendingCancelAck: 0,
     callBannerTimer: null,
   };
 
@@ -538,6 +553,11 @@
   function placeUrl(code) {
     const base = window.location.origin;
     return `${base}/p/${encodeURIComponent(code)}?auto=1`;
+  }
+
+  // Read-only screen for a TV or lobby monitor: numbers only, no customer data.
+  function displayUrl(code) {
+    return `${window.location.origin}/display/${encodeURIComponent(code)}`;
   }
 
   function localKey(code) { return `hi_place_${code}`; }
@@ -726,10 +746,12 @@
     const auto = searchParams.get('auto') === '1' || hashParams.get('auto') === '1';
 
     if (pathParts[0] === 'p' && pathParts[1]) return { name: 'place', code: decodeURIComponent(pathParts[1]), staffToken, auto };
+    if (pathParts[0] === 'display' && pathParts[1]) return { name: 'display', code: decodeURIComponent(pathParts[1]) };
     if (pathParts[0] === 'qr') return { name: 'qr' };
 
     if (parts.length === 0) return { name: 'home' };
     if (parts[0] === 'p' && parts[1]) return { name: 'place', code: decodeURIComponent(parts[1]), staffToken, auto };
+    if (parts[0] === 'display' && parts[1]) return { name: 'display', code: decodeURIComponent(parts[1]) };
     if (parts[0] === 'qr') return { name: 'qr' };
     if (parts[0] === 'create') return { name: 'home', focusCreate: true };
     return { name: 'home' };
@@ -756,9 +778,16 @@
   async function handleRoute() {
     const route = parseRoute();
     state.route = route;
+    document.body.classList.toggle('display-only', route.name === 'display');
+    const view = $('#view-place');
+    if (view) view.classList.toggle('display-only', route.name === 'display');
     disconnectLive();
-    setActiveNav(route.name === 'place' ? 'place' : route.name);
+    setActiveNav(route.name === 'place' || route.name === 'display' ? 'place' : route.name);
     if (route.name === 'place' && route.code) {
+      showView('place');
+      await loadPlace(route.code);
+    } else if (route.name === 'display' && route.code) {
+      // Read-only TV screen: numbers only, no ticket and no staff controls.
       showView('place');
       await loadPlace(route.code);
     } else if (route.name === 'qr') {
@@ -780,6 +809,7 @@
     state.notifiedTurn = false;
     state.autoTicketAttempted = '';
     state.lastRecallSeq = null;
+    state.lastCancelSeq = null;
     state.lastStaffCurrent = null;
     state.reportedTicket = null;
     // load local
@@ -789,7 +819,10 @@
     state.myTicket = freshTicket ? Number(local.myTicket) : null;
     if (!freshTicket && Number(local.myTicket) > 0) saveLocalPlace(code, { myTicket: null });
     // Anonymous visitors get the customer page; staff devices get the full panel.
-    applyCustomerView(!state.staffToken);
+    // The standalone TV display always stays read-only, even on a staff device.
+    const isDisplay = Boolean(state.route && state.route.name === 'display');
+    if (isDisplay && state.route) state.route.auto = false;
+    applyCustomerView(!state.staffToken || isDisplay);
 
     // If opened via a staff link/QR, store token locally and clean URL.
     if (state.route && state.route.staffToken) {
@@ -814,6 +847,11 @@
       // restore view mode
       const mode = local.mode || 'customer';
       setMode(mode);
+      if (isDisplay) {
+        applyCustomerView(true);
+        const displayView = $('#view-place');
+        if (displayView) displayView.classList.add('screen-mode');
+      }
     } catch (e) {
       state.place = null;
       renderPlaceNotFound(code);
@@ -909,6 +947,7 @@
     $('#placeNameDisplay').textContent = p.name || t('place.defaultName');
     $('#placeCodeBadge').textContent = p.code;
     $('#shareLinkInput').value = placeUrl(p.code);
+    if ($('#displayLinkInput')) $('#displayLinkInput').value = displayUrl(p.code);
     $('#shareCodeBig').textContent = p.code;
     if ($('#customerFooterPlace')) $('#customerFooterPlace').textContent = p.name || t('place.defaultName');
     $('#qrCaption').textContent = `${hostLabel()}/p/${p.code}`;
@@ -958,6 +997,13 @@
       onRecall(p);
     }
 
+    const cancelSeq = Number(p.cancelSeq || 0);
+    if (state.lastCancelSeq === null) state.lastCancelSeq = cancelSeq;
+    else if (cancelSeq > state.lastCancelSeq) {
+      state.lastCancelSeq = cancelSeq;
+      onCancelNotice(p);
+    }
+
     if (state.staffToken) {
       const cur = Number(p.current || 0);
       if (state.lastStaffCurrent === null) state.lastStaffCurrent = cur;
@@ -998,7 +1044,7 @@
     list.innerHTML = items.slice(0, 10).map(c => {
       let time = '';
       try { time = new Date(Number(c.at) || 0).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); } catch {}
-      return `<div class="staff-request"><span>${escapeHtml(t('staff.cancelItem', { n: fmtNum(c.ticket) }))}</span><span class="staff-request-time">${escapeHtml(time)}</span></div>`;
+      return `<div class="staff-request"><span>${escapeHtml(t('staff.cancelItem', { n: fmtNum(c.ticket) }))}</span><span class="staff-request-time">${escapeHtml(time)}</span><button class="btn btn-soft btn-sm" type="button" data-cancel-at="${Number(c.at) || 0}">${escapeHtml(t('staff.cancelAck'))}</button></div>`;
     }).join('');
   }
 
@@ -1023,6 +1069,20 @@
     startPolling(code, 5000);
   }
 
+  // Show a real UI error instead of pretending the network went offline.
+  let lastUiErrorAt = 0;
+  function reportUiError(err) {
+    try { console.error('[hi]', err); } catch {}
+    const now = Date.now();
+    if (now - lastUiErrorAt < 3000) return;
+    lastUiErrorAt = now;
+    const bar = $('#appErrorBar');
+    const text = $('#appErrorText');
+    if (!bar || !text) return;
+    text.textContent = t('app.error');
+    bar.hidden = false;
+  }
+
   function startPolling(code, interval = 5000) {
     stopPolling();
     const tick = async () => {
@@ -1034,8 +1094,13 @@
         // A poll that started before a local action can resolve after it.
         // Never let an older snapshot overwrite newer data.
         if (data && data.code === code && Number(data.updatedAt || 0) >= Number(state.place.updatedAt || 0)) {
-          renderLiveUpdate(data);
-          setLiveStatus('live');
+          try {
+            renderLiveUpdate(data);
+            setLiveStatus('live');
+          } catch (err) {
+            // A rendering bug must not look like a network outage.
+            reportUiError(err);
+          }
         }
       } catch {
         setLiveStatus('error');
@@ -1214,6 +1279,8 @@
     label.textContent = text;
     banner.hidden = false;
     banner.classList.toggle('is-mine', kind === 'mine');
+    banner.classList.toggle('is-cancel', kind === 'cancel');
+    if (kind !== 'cancel') state.pendingCancelAck = 0;
     if (state.callBannerTimer) clearTimeout(state.callBannerTimer);
     state.callBannerTimer = setTimeout(() => { banner.hidden = true; }, 30000);
   }
@@ -1311,6 +1378,40 @@
     playTurnAudio(n);
     vibrate([250, 100, 250, 100, 400]);
     showSystemNotification(t('staff.callNow', { n: fmtNum(n) }), text, `hi-staff-${p.code}`);
+  }
+
+  // A customer cancelled: tell the staff clearly, with a soft (not alarming) tone.
+  function onCancelNotice(p) {
+    if (!state.staffToken) return;
+    const latest = Array.isArray(p && p.cancellations) ? p.cancellations[0] : null;
+    const n = latest ? Number(latest.ticket) : 0;
+    if (!n) return;
+    state.pendingCancelAck = Number(latest.at) || 0;
+    showCallBanner(t('staff.cancelledBanner', { n: fmtNum(n) }), 'cancel');
+    playSoftChime();
+  }
+
+  function playSoftChime() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const notes = [[520, 0, 0.16], [660, 0.2, 0.3]];
+      for (const [freq, at, dur] of notes) {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = freq;
+        const start = ctx.currentTime + at;
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(0.08, start + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(start); o.stop(start + dur + 0.05);
+      }
+      setTimeout(() => { ctx.close().catch(() => {}); }, 1200);
+    } catch {}
   }
 
   // Numbers issued from this staff device, with an optional local label.
@@ -1494,6 +1595,7 @@
     saveAutoMarker(code, ticket);
     state.notifiedNear = false;
     state.notifiedTurn = false;
+    if ($('#cancelledBox')) $('#cancelledBox').hidden = true;
     if (data.place) state.place = data.place;
     renderLiveUpdate(state.place);
     if (messageKey) toast(t(messageKey));
@@ -1604,6 +1706,7 @@
       } else {
         updateTicketUI();
       }
+      if ($('#cancelledBox')) $('#cancelledBox').hidden = false;
       toast(t('msg.cancelled'));
     } catch {
       toast(t('msg.cancelFail'));
@@ -1838,6 +1941,7 @@
     state.notifiedNear = false;
     state.notifiedTurn = false;
     state.lastRecallSeq = null;
+    state.lastCancelSeq = null;
     state.lastStaffCurrent = null;
     state.reportedTicket = null;
     const banner = $('#callBanner');
@@ -1858,6 +1962,7 @@
 
     on('#langToggle', 'click', () => { applyLang(state.lang === 'ar' ? 'en' : 'ar'); });
     on('#themeToggle', 'click', toggleTheme);
+    on('#appErrorClose', 'click', () => { const bar = $('#appErrorBar'); if (bar) bar.hidden = true; });
 
     on('#joinForm', 'submit', (e) => { e.preventDefault(); joinByCode('panel'); });
 
@@ -1903,11 +2008,25 @@
     on('#newNumberBtn', 'click', () => takeNumber(true));
     on('#reportMissedBtn', 'click', reportMissedTurn);
     on('#cancelTicketBtn', 'click', cancelMyTicket);
-    on('#callBannerClose', 'click', () => { const b = $('#callBanner'); if (b) b.hidden = true; });
+    on('#retakeNumberBtn', 'click', () => takeNumber(false));
+    on('#callBannerClose', 'click', () => {
+      const b = $('#callBanner'); if (b) b.hidden = true;
+      // Closing a cancellation notice acknowledges it for every staff device.
+      if (state.pendingCancelAck && state.staffToken) {
+        const at = state.pendingCancelAck;
+        state.pendingCancelAck = 0;
+        staffAction('cancel-ack', { at }).catch(() => {});
+      }
+    });
     on('#staffRequestsList', 'click', (e) => {
       const btn = e.target.closest('[data-request-id]');
       if (!btn) return;
       staffAction('dismiss', { id: btn.dataset.requestId }).catch(() => {});
+    });
+    on('#staffCancellationsList', 'click', (e) => {
+      const btn = e.target.closest('[data-cancel-at]');
+      if (!btn) return;
+      staffAction('cancel-ack', { at: Number(btn.dataset.cancelAt) }).catch(() => {});
     });
 
     on('#unlockBtn', 'click', unlockStaff);
@@ -1939,6 +2058,7 @@
 
     // copy/share
     on('#copyPlaceLinkBtn', 'click', async () => { if (!state.place) return; await copyText(placeUrl(state.place.code)); toast(t('msg.copied')); });
+    on('#copyDisplayLinkBtn', 'click', async () => { if (!state.place) return; await copyText(displayUrl(state.place.code)); toast(t('msg.copied')); });
     on('#copyLinkBtn2', 'click', async () => { if (!state.place) return; await copyText(placeUrl(state.place.code)); toast(t('msg.copied')); });
     on('#copyStaffLinkBtn', 'click', async () => { if (!state.place || !state.staffToken) { toast(t('err.pin')); return; } await copyText(staffLinkForPlace(state.place)); toast(t('msg.copied')); });
     on('#downloadQrBtn', 'click', () => { if (!state.place) return; downloadQr($('#qrCanvas'), 'hi-' + state.place.code); });
@@ -2141,6 +2261,9 @@
   }
 
   async function init() {
+    $$('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
+    window.addEventListener('error', (e) => reportUiError(e.error || e.message));
+    window.addEventListener('unhandledrejection', (e) => reportUiError(e.reason));
     state.theme = localStorage.getItem('hi_theme') || 'light';
     bind();
     applyTheme(state.theme, false);

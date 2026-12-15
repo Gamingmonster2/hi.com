@@ -545,6 +545,7 @@ html[data-theme="dark"][data-place-type="government"] { --accent:#7fb0cf; --acce
   font-weight: 700; animation: callPulse 1s ease-in-out 3;
 }
 .call-banner.is-mine { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.call-banner.is-cancel { background: #fdecec; border-color: #d9534f; color: #8a2b28; }
 .call-banner[hidden] { display: none; }
 .call-banner-icon { font-size: 22px; }
 .call-banner-text { flex: 1; }
@@ -585,3 +586,58 @@ html[data-theme="dark"][data-place-type="government"] { --accent:#7fb0cf; --acce
 .feedback-row { display: flex; flex-direction: column; gap: 6px; }
 .feedback-message { resize: vertical; min-height: 110px; }
 .feedback-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
+/* Standalone TV / lobby display: numbers only, no navigation or controls. */
+body.display-only .rail,
+body.display-only .main-topbar,
+body.display-only .side-panel { display: none !important; }
+body.display-only .app-shell { grid-template-columns: 1fr; }
+body.display-only .main { min-height: 100vh; }
+.display-only .place-top,
+.display-only .customer-footer,
+.display-only .my-ticket,
+.display-only .customer-action,
+.display-only .stats-row,
+.display-only .call-banner,
+.display-only .panel-staff,
+.display-only .panel-share,
+.display-only .panel-tools,
+.display-only .mode-switch,
+.display-only #editNameBtn,
+.display-only .place-meta,
+.display-only .place-name-edit,
+.display-only .eyebrow { display: none !important; }
+.display-only .content-wrap { padding: 0; max-width: none; }
+.display-only .place-header { justify-content: center; text-align: center; margin: 24px 0 0; }
+.display-only .place-name { font-size: clamp(22px, 2.6vw, 48px); text-align: center; }
+.display-only .place-grid { display: block; }
+.display-only .panel-display {
+  border: 0; box-shadow: none; background: transparent;
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 0 16px;
+}
+.display-only .panel-head { display: none; }
+.display-only .now-serving-card { border: 0; background: transparent; box-shadow: none; }
+.display-only .now-number { font-size: clamp(140px, 30vw, 520px); line-height: .95; }
+.display-only .now-label { font-size: clamp(18px, 2vw, 34px); }
+.display-only .now-hint { font-size: clamp(16px, 1.8vw, 30px); }
+
+/* App error bar: a real UI error, not a network state. */
+.app-error-bar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1500;
+  display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+  background: #fdecec; border-bottom: 1px solid #d9534f; color: #8a2b28;
+  font-size: 13px; font-weight: 600;
+}
+.app-error-bar[hidden] { display: none; }
+.app-error-bar span { flex: 1; }
+.app-error-close { border: 0; background: transparent; color: inherit; font-size: 20px; line-height: 1; cursor: pointer; }
+
+.side-version { margin: 10px 0 0; text-align: center; font-size: 11px; color: var(--ink-faint); direction: ltr; font-family: "DM Sans", sans-serif; }
+
+.cancelled-box {
+  border: 1px solid var(--line); background: var(--bg-soft); border-radius: 14px;
+  padding: 16px; margin-top: 14px; display: flex; flex-direction: column; gap: 10px;
+}
+.cancelled-box[hidden] { display: none; }
+.cancelled-box p { margin: 0; font-size: 14px; color: var(--ink-muted); line-height: 1.7; }

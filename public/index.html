@@ -47,6 +47,10 @@
   </div>
 
   <div class="app-shell" id="app">
+    <div class="app-error-bar" id="appErrorBar" hidden role="alert">
+      <span id="appErrorText"></span>
+      <button class="app-error-close" id="appErrorClose" type="button" aria-label="إغلاق">×</button>
+    </div>
     <!-- Rail -->
     <aside class="rail" aria-label="Main navigation">
       <a class="rail-brand" href="#/" aria-label="hi.com.ly">
@@ -139,6 +143,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           <span data-i18n="create.open">إنشاء صفحة دور</span>
         </button>
+        <p class="side-version">hi.com.ly · <span data-app-version>v3</span></p>
       </div>
     </section>
 
@@ -384,6 +389,11 @@
                 </div>
               </div>
 
+              <div class="cancelled-box" id="cancelledBox" hidden>
+                <p data-i18n="display.cancelledNote">تم إلغاء رقمك. يمكنك أخذ رقم جديد إن أردت.</p>
+                <button class="btn btn-primary btn-full" id="retakeNumberBtn" type="button" data-i18n="display.takeNumber">خذ رقم دور</button>
+              </div>
+
               <div class="stats-row">
                 <div class="stat">
                   <span class="stat-value" id="statLast">0</span>
@@ -486,6 +496,14 @@
                     <button class="btn btn-dark btn-sm" id="copyLinkBtn2" type="button" data-i18n="share.copy">نسخ</button>
                   </div>
                 </div>
+                <div class="share-link-box">
+                  <span class="share-link-label" data-i18n="share.displayLabel">رابط شاشة العرض</span>
+                  <div class="share-link-row">
+                    <input class="share-link-input" id="displayLinkInput" type="text" readonly dir="ltr">
+                    <button class="btn btn-dark btn-sm" id="copyDisplayLinkBtn" type="button" data-i18n="share.copy">نسخ</button>
+                  </div>
+                  <p class="share-code-hint" data-i18n="share.displayHint">افتحه في متصفح التلفاز أو شاشة الصالة: يعرض الأرقام فقط دون أسماء أو بيانات.</p>
+                </div>
                 <div class="share-code-big">
                   <span class="share-code-big-label" data-i18n="share.codeLabel">الكود اليدوي</span>
                   <span class="share-code-big-value" id="shareCodeBig">—</span>
@@ -525,7 +543,7 @@
           <div class="customer-footer" id="customerFooter">
             <div class="customer-footer-info">
               <span class="customer-footer-place" id="customerFooterPlace">—</span>
-              <span class="customer-footer-brand">hi.com.ly</span>
+              <span class="customer-footer-brand">hi.com.ly · <span data-app-version>v3</span></span>
             </div>
             <a class="customer-footer-home" href="#/" data-route="home" data-i18n="nav.home">الرئيسية</a>
           </div>
