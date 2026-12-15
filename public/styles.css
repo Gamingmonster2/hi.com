@@ -519,11 +519,10 @@ html[data-theme="dark"][data-place-type="government"] { --accent:#7fb0cf; --acce
 .customer-view .panel-tools { display: none !important; }
 .customer-view .mode-switch,
 .customer-view #editNameBtn { display: none !important; }
-/* A QR/visitor sees only their number and waiting status. No manual issuing,
-   no queue-wide stats, and no "take a new number" button. */
+/* A QR/visitor sees only their number and waiting status. No manual issuing
+   button and no queue-wide stats. Missed-turn recovery stays available. */
 .customer-view #customerAction,
-.customer-view .stats-row,
-.customer-view #newNumberBtn { display: none !important; }
+.customer-view .stats-row { display: none !important; }
 .customer-view .place-grid { grid-template-columns: 1fr; }
 .customer-view .place-header { margin-bottom: 10px; }
 .staff-reveal { margin-top: 14px; }

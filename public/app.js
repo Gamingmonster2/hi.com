@@ -1389,6 +1389,12 @@
   async function maybeAutoTakeTicket() {
     const p = state.place;
     if (!p || !state.route || !state.route.auto) return;
+    // A staff device never takes a customer number for itself.
+    if (state.staffToken) {
+      cleanAutoUrl();
+      state.route.auto = false;
+      return;
+    }
     if (state.myTicket > 0) {
       cleanAutoUrl();
       state.route.auto = false;
