@@ -142,6 +142,22 @@
       'qrgen.label': 'الرابط أو النص',
       'qrgen.generate': 'إنشاء QR',
       'qrgen.usePlace': 'استخدم رابط المكان الحالي',
+      'fb.kicker': 'رأيك يهمنا',
+      'fb.title': 'ملاحظة أو بلاغ عن خطأ',
+      'fb.text': 'صف المشكلة أو الاقتراح. تصل الرسالة إلى المطوّر عبر Telegram.',
+      'fb.kindLabel': 'النوع',
+      'fb.kind.feedback': 'ملاحظة',
+      'fb.kind.bug': 'خطأ في الموقع',
+      'fb.kind.contact': 'تواصل',
+      'fb.identityLabel': 'اسمك أو وسيلة تواصل (اختياري)',
+      'fb.identityPlaceholder': 'اسم أو رقم واتساب أو بريد',
+      'fb.messageLabel': 'الرسالة',
+      'fb.messagePlaceholder': 'ماذا حدث؟ وما الذي توقعته؟',
+      'fb.send': 'إرسال',
+      'fb.sent': 'تم إرسال رسالتك. شكراً!',
+      'fb.fail': 'تعذر إرسال الرسالة الآن. حاول لاحقاً.',
+      'fb.notConfigured': 'نموذج البلاغ غير مفعّل بعد.',
+      'fb.required': 'اكتب رسالتك أولاً.',
       'footer.tag': 'نظام دور بسيط وواضح.',
       'footer.qr': 'مولّد QR',
       'footer.clear': 'مسح البيانات المحلية',
@@ -333,6 +349,22 @@
       'qrgen.label': 'Link or text',
       'qrgen.generate': 'Generate QR',
       'qrgen.usePlace': 'Use current place link',
+      'fb.kicker': 'Your feedback matters',
+      'fb.title': 'Feedback or a bug report',
+      'fb.text': 'Describe the problem or idea. The message reaches the developer through Telegram.',
+      'fb.kindLabel': 'Type',
+      'fb.kind.feedback': 'Feedback',
+      'fb.kind.bug': 'Bug report',
+      'fb.kind.contact': 'Contact',
+      'fb.identityLabel': 'Your name or contact (optional)',
+      'fb.identityPlaceholder': 'Name, WhatsApp number, or email',
+      'fb.messageLabel': 'Message',
+      'fb.messagePlaceholder': 'What happened? What did you expect?',
+      'fb.send': 'Send',
+      'fb.sent': 'Your message was sent. Thank you!',
+      'fb.fail': 'Could not send the message now. Try again later.',
+      'fb.notConfigured': 'The report form is not enabled yet.',
+      'fb.required': 'Write your message first.',
       'footer.tag': 'A simple, clear queue system.',
       'footer.qr': 'QR generator',
       'footer.clear': 'Clear local data',
@@ -1354,7 +1386,7 @@
       navigate(`#/p/${encodeURIComponent(data.code)}`);
       // show PIN prominently
       setTimeout(() => {
-        showPinModal(data.pin, data.code);
+        showPinModal(data.pin, data.code, data.name);
       }, 300);
     } catch (e) {
       err.textContent = t('err.create');
@@ -1363,21 +1395,66 @@
     }
   }
 
-  function showPinModal(pin, code) {
-    // Simple modal using toast-like overlay (minimal, no extra dependency)
+  function showPinModal(pin, code, name) {
+    const ar = state.lang === 'ar';
+    const placeName = name || (state.place && state.place.name) || '';
+    const staffUrl = state.place ? staffLinkForPlace(state.place) : placeUrl(code);
     const overlay = document.createElement('div');
-    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(26,31,28,.28);display:flex;align-items:center;justify-content:center;padding:20px;z-index:800;';
+    overlay.className = 'pin-modal-overlay';
     overlay.innerHTML = `
-      <div style="background:#f6f4ef;border:1px solid rgba(26,31,28,.14);max-width:520px;width:100%;padding:28px 24px;border-radius:4px;box-shadow:0 20px 60px rgba(26,31,28,.18);">
-        <p style="font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5f6762;margin:0 0 10px;">${state.lang==='ar'?'رمز الموظف (PIN)':'Staff PIN'}</p>
-        <p style="font-size:18px;line-height:1.7;color:#1a1f1c;margin:0 0 16px;">${state.lang==='ar'?'احفظ هذا الرمز. ستحتاجه للتحكم بالأرقام من جهاز آخر.':'Save this PIN. You will need it to control the queue from another device.'}</p>
-        <div style="font-family:DM Sans,monospace;font-size:48px;font-weight:700;letter-spacing:.08em;color:#1a1f1c;margin:0 0 10px;direction:ltr;text-align:center;">${escapeHtml(pin)}</div>
-        <p style="font-size:14px;color:#5f6762;margin:0 0 20px;text-align:center;direction:ltr;">${state.lang==='ar'?'كود المكان':'Place code'}: <strong>${escapeHtml(code)}</strong></p>
-        <button id="pinModalClose" style="width:100%;min-height:48px;background:#1a1f1c;color:#f6f4ef;border:0;font:inherit;font-weight:600;border-radius:2px;cursor:pointer;">${state.lang==='ar'?'حسناً':'OK'}</button>
+      <div class="pin-modal" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+        <p class="pin-modal-kicker">${ar ? 'بيانات الموظف' : 'Staff access'}</p>
+        <h2 class="pin-modal-title" id="pinModalTitle">${escapeHtml(placeName)}</h2>
+        <p class="pin-modal-code">${ar ? 'كود المكان' : 'Place code'}: <strong dir="ltr">${escapeHtml(code)}</strong></p>
+        <form id="pinSaveForm" class="pin-save-form" method="post" action="${escapeHtml(placeUrl(code))}" target="pinSaveFrame" autocomplete="on">
+          <label class="pin-field-label" for="pinUserField">${ar ? 'الاسم في مدير كلمات المرور' : 'Name in the password manager'}</label>
+          <input class="text-input" id="pinUserField" name="place" type="text" autocomplete="username" value="${escapeHtml(placeName + ' (' + code + ')')}">
+          <label class="pin-field-label" for="pinValueField">${ar ? 'رمز الموظف PIN' : 'Staff PIN'}</label>
+          <div class="pin-value-row">
+            <input class="text-input pin-value-input" id="pinValueField" name="pin" type="password" autocomplete="new-password" value="${escapeHtml(pin)}" dir="ltr">
+            <button class="btn btn-soft btn-sm" id="pinRevealBtn" type="button">${ar ? 'إظهار' : 'Show'}</button>
+          </div>
+          <button class="btn btn-primary btn-full" id="pinSaveBtn" type="submit">${ar ? 'حفظ في المتصفح ككلمة سر' : 'Save in browser as a password'}</button>
+        </form>
+        <p class="pin-modal-note">${ar
+          ? 'سيعرض متصفحك حفظها في مدير كلمات المرور (مثل Google Password Manager). يمكنك أيضاً نسخها أو تنزيلها في مكان آمن. الخادم لا يستطيع إرجاعها لك لاحقاً.'
+          : 'Your browser can save it in its password manager (like Google Password Manager). You can also copy or download it somewhere safe. The server cannot recover it for you later.'}</p>
+        <div class="pin-modal-actions">
+          <button class="btn btn-soft btn-sm" id="pinCopyBtn" type="button">${ar ? 'نسخ' : 'Copy'}</button>
+          <button class="btn btn-soft btn-sm" id="pinDownloadBtn" type="button">${ar ? 'تنزيل نسخة' : 'Download'}</button>
+          <button class="btn btn-dark btn-sm" id="pinModalClose" type="button">${ar ? 'تم' : 'Done'}</button>
+        </div>
+        <iframe name="pinSaveFrame" title="save" style="display:none"></iframe>
       </div>`;
     document.body.appendChild(overlay);
-    overlay.querySelector('#pinModalClose').addEventListener('click', () => overlay.remove());
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
+    const close = () => overlay.remove();
+    overlay.querySelector('#pinModalClose').addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    overlay.querySelector('#pinRevealBtn').addEventListener('click', () => {
+      const field = overlay.querySelector('#pinValueField');
+      field.type = field.type === 'password' ? 'text' : 'password';
+    });
+    overlay.querySelector('#pinCopyBtn').addEventListener('click', async () => {
+      await copyText(pin);
+      toast(t('msg.copiedCode'));
+    });
+    overlay.querySelector('#pinDownloadBtn').addEventListener('click', () => {
+      const text = `${placeName}\n${ar ? 'كود المكان' : 'Place code'}: ${code}\nPIN: ${pin}\n${ar ? 'رابط الموظف' : 'Staff link'}: ${staffUrl}\n`;
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `hi-staff-${code}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    // A real submit (into the hidden iframe) is what makes the browser's
+    // password manager offer to save. The page itself does not reload.
+    overlay.querySelector('#pinSaveForm').addEventListener('submit', () => {
+      setTimeout(() => {
+        close();
+        toast(ar ? 'إذا لم يظهر طلب الحفظ، أضفها يدوياً إلى مدير كلمات المرور.' : 'If no save prompt appears, add it to your password manager manually.');
+      }, 500);
+    });
   }
 
   async function joinByCode(source) {
@@ -1783,6 +1860,36 @@
     on('#themeToggle', 'click', toggleTheme);
 
     on('#joinForm', 'submit', (e) => { e.preventDefault(); joinByCode('panel'); });
+
+    on('#feedbackForm', 'submit', async (e) => {
+      e.preventDefault();
+      const err = $('#feedbackError');
+      if (err) err.textContent = '';
+      const message = (($('#feedbackMessage') || {}).value || '').trim();
+      if (!message) { if (err) err.textContent = t('fb.required'); return; }
+      const btn = $('#feedbackSendBtn');
+      if (btn) btn.disabled = true;
+      try {
+        await api('/api/contact', {
+          method: 'POST',
+          body: JSON.stringify({
+            kind: (($('#feedbackKind') || {}).value) || 'feedback',
+            identity: (($('#feedbackIdentity') || {}).value || '').trim(),
+            message,
+            website: (($('#feedbackWebsite') || {}).value || ''),
+            pageUrl: location.href,
+            pageTitle: document.title,
+          }),
+        });
+        $('#feedbackMessage').value = '';
+        if ($('#feedbackIdentity')) $('#feedbackIdentity').value = '';
+        toast(t('fb.sent'));
+      } catch (ex) {
+        if (err) err.textContent = ex && ex.status === 503 ? t('fb.notConfigured') : t('fb.fail');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
     on('#joinGoBtn', 'click', () => joinByCode('side'));
     on('#joinCode', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); joinByCode('side'); } });
     on('#createForm', 'submit', (e) => { e.preventDefault(); createPlace(); });

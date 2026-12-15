@@ -267,10 +267,33 @@
               <div><h3 data-i18n="how.3.title">يصل إشعار عند دوره</h3><p data-i18n="how.3.text">يرى رقمه وحالته على هاتفه، ويُنبَّه داخل الصفحة عندما يقترب دوره.</p></div>
             </div>
           </div>
+
+          <div class="panel panel-feedback" id="feedbackPanel">
+            <div class="panel-head">
+              <span class="panel-kicker" data-i18n="fb.kicker">رأيك يهمنا</span>
+              <h2 class="panel-title" data-i18n="fb.title">ملاحظة أو بلاغ عن خطأ</h2>
+              <p class="panel-sub" data-i18n="fb.text">صف المشكلة أو الاقتراح. تصل الرسالة إلى المطوّر عبر Telegram.</p>
+            </div>
+            <form class="feedback-form" id="feedbackForm" novalidate>
+              <div class="feedback-row">
+                <label class="field-label" for="feedbackKind" data-i18n="fb.kindLabel">النوع</label>
+                <select class="text-input" id="feedbackKind">
+                  <option value="feedback" data-i18n="fb.kind.feedback">ملاحظة</option>
+                  <option value="bug" data-i18n="fb.kind.bug">خطأ في الموقع</option>
+                  <option value="contact" data-i18n="fb.kind.contact">تواصل</option>
+                </select>
+              </div>
+              <label class="field-label" for="feedbackIdentity" data-i18n="fb.identityLabel">اسمك أو وسيلة تواصل (اختياري)</label>
+              <input class="text-input" id="feedbackIdentity" type="text" maxlength="120" data-i18n-placeholder="fb.identityPlaceholder" placeholder="اسم أو رقم واتساب أو بريد">
+              <label class="field-label" for="feedbackMessage" data-i18n="fb.messageLabel">الرسالة</label>
+              <textarea class="text-input feedback-message" id="feedbackMessage" rows="4" maxlength="4000" data-i18n-placeholder="fb.messagePlaceholder" placeholder="ماذا حدث؟ وما الذي توقعته؟"></textarea>
+              <input type="text" id="feedbackWebsite" class="feedback-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <p class="field-error" id="feedbackError" role="status" aria-live="polite"></p>
+              <button class="btn btn-primary btn-full" id="feedbackSendBtn" type="submit" data-i18n="fb.send">إرسال</button>
+            </form>
+          </div>
         </div>
       </section>
-
-      <!-- PLACE VIEW -->
       <section class="view" id="view-place" data-view="place">
         <div class="content-wrap">
           <div class="place-top">

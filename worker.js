@@ -319,6 +319,53 @@ export class QueueRoom {
   }
 }
 
+// Feedback / bug reports go to the developer through Telegram.
+// Secrets: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (comma separated),
+// optional TELEGRAM_THREAD_ID and SITE_NAME.
+const CONTACT_KINDS = new Set(['feedback', 'bug', 'contact']);
+
+async function sendTelegram(env, text) {
+  const token = String(env.TELEGRAM_BOT_TOKEN || '');
+  const chats = String(env.TELEGRAM_CHAT_ID || '').split(',').map(s => s.trim()).filter(Boolean);
+  const thread = Number(env.TELEGRAM_THREAD_ID);
+  const results = await Promise.allSettled(chats.map(chat_id =>
+    fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id, text, ...(Number.isFinite(thread) && thread > 0 ? { message_thread_id: thread } : {}) }),
+    }).then(r => { if (!r.ok) throw new Error('telegram_' + r.status); return true; })
+  ));
+  return results.some(r => r.status === 'fulfilled');
+}
+
+async function handleContact(request, env) {
+  const body = await readBody(request).catch(() => null);
+  if (!body) return json({ error: 'bad_json' }, 400);
+  // Honeypot: pretend success so bots get no signal.
+  if (String(body.website || '').trim()) return json({ ok: true });
+
+  const clean = (v, max) => String(v == null ? '' : v).replace(/\0/g, '').trim().slice(0, max);
+  const kind = CONTACT_KINDS.has(String(body.kind)) ? String(body.kind) : 'feedback';
+  const message = clean(body.message, 4000);
+  if (!message) return json({ error: 'message_required' }, 400);
+  const identity = clean(body.identity, 120);
+  const pageUrl = clean(body.pageUrl, 300);
+  const pageTitle = clean(body.pageTitle, 200);
+
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return json({ error: 'not_configured' }, 503);
+
+  const siteName = String(env.SITE_NAME || 'hi.com.ly');
+  const kindLabel = { feedback: 'Feedback', bug: 'Bug report', contact: 'Contact' }[kind];
+  let text = `📩 ${kindLabel} — ${siteName}\n`;
+  if (identity) text += `👤 ${identity}\n`;
+  text += `\n${message}\n`;
+  if (pageUrl) text += `\n🔗 ${pageTitle ? pageTitle + ' — ' : ''}${pageUrl}`;
+  text += `\n🕒 ${new Date().toISOString()}`;
+
+  const sent = await sendTelegram(env, text.slice(0, 3900));
+  return sent ? json({ ok: true }) : json({ error: 'send_failed' }, 502);
+}
+
 async function createPlace(request, env) {
   const body = await readBody(request).catch(() => null);
   if (!body) return json({ error: 'bad_json' }, 400);
@@ -368,6 +415,11 @@ export default {
 
     if (url.pathname === '/api/health') {
       return json({ ok: true, runtime: 'cloudflare-worker', storage: 'durable-objects', ttlHours: 24 });
+    }
+
+    if (url.pathname === '/api/contact') {
+      if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+      return handleContact(request, env);
     }
 
     if (url.pathname === '/api/places' && request.method === 'POST') {
