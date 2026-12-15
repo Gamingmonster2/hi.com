@@ -21,7 +21,7 @@ const MODEL = process.env.GROQ_TTS_MODEL || 'canopylabs/orpheus-arabic-saudi';
 const VOICE = process.env.GROQ_TTS_VOICE || 'abdullah';
 const START = Math.max(1, Number(process.env.START_N || 1));
 const END = Math.max(START, Number(process.env.END_N || 50));
-const OUT_DIR = path.resolve('public/audio/ar');
+const OUT_DIR = path.resolve(process.env.OUT_DIR || 'public/audio/ar');
 const DELAY_MS = Math.max(1500, Number(process.env.DELAY_MS || 4500)); // spaced to avoid rate limits
 const MAX_CHARS = 185; // under Orpheus ~200 char limit
 
