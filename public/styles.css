@@ -519,9 +519,23 @@ html[data-theme="dark"][data-place-type="government"] { --accent:#7fb0cf; --acce
 .customer-view .panel-tools { display: none !important; }
 .customer-view .mode-switch,
 .customer-view #editNameBtn { display: none !important; }
+/* A QR/visitor sees only their number and waiting status. No manual issuing,
+   no queue-wide stats, and no "take a new number" button. */
+.customer-view #customerAction,
+.customer-view .stats-row,
+.customer-view #newNumberBtn { display: none !important; }
 .customer-view .place-grid { grid-template-columns: 1fr; }
 .customer-view .place-header { margin-bottom: 10px; }
 .staff-reveal { margin-top: 14px; }
+
+/* Minimal customer footer above the mobile rail */
+.customer-footer { display: none; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-soft); }
+.customer-view .customer-footer { display: flex; }
+.customer-footer-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.customer-footer-place { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.customer-footer-brand { font-size: 12px; color: var(--ink-muted); font-family: "DM Sans", sans-serif; direction: ltr; text-align: start; }
+.customer-footer-home { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--accent); text-decoration: none; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; }
+.share-code-hint { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--ink-muted); }
 
 
 /* Call alerts, missed turn, staff requests */

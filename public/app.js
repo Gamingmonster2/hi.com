@@ -122,6 +122,7 @@
       'share.linkLabel': 'رابط المكان',
       'share.copy': 'نسخ',
       'share.codeLabel': 'الكود اليدوي',
+      'share.codeHint': 'هذا كود المكان؛ يدخله الزبون أو يمسح QR ليأخذ رقمه. ليس رقم الدور المطبوع.',
       'share.downloadQr': 'تحميل QR',
       'tools.kicker': 'أدوات',
       'tools.title': 'إدارة الجلسة على هذا الجهاز',
@@ -306,6 +307,7 @@
       'share.linkLabel': 'Place link',
       'share.copy': 'Copy',
       'share.codeLabel': 'Manual code',
+      'share.codeHint': 'This is the place code; the customer enters it or scans the QR to get a number. It is not a printed turn number.',
       'share.downloadQr': 'Download QR',
       'tools.kicker': 'Tools',
       'tools.title': 'Manage this device session',
@@ -864,6 +866,7 @@
     $('#placeCodeBadge').textContent = p.code;
     $('#shareLinkInput').value = placeUrl(p.code);
     $('#shareCodeBig').textContent = p.code;
+    if ($('#customerFooterPlace')) $('#customerFooterPlace').textContent = p.name || t('place.defaultName');
     $('#qrCaption').textContent = `${hostLabel()}/p/${p.code}`;
     $('#placeNameInput').value = p.name || '';
     renderQrInto($('#qrCanvas'), placeUrl(p.code));
@@ -1348,7 +1351,8 @@
     if (!code) { if (err) err.textContent = t('err.codeRequired'); return; }
     if ($('#joinCode')) $('#joinCode').value = code;
     if ($('#joinCodeInput')) $('#joinCodeInput').value = code;
-    navigate(`#/p/${encodeURIComponent(code)}`);
+    // Customer entry by code should behave like QR: take the number automatically.
+    navigate(`/p/${encodeURIComponent(code)}?auto=1`);
   }
 
   function cleanAutoUrl() {
