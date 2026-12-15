@@ -986,7 +986,9 @@
     $('#currentNumber').textContent = displayNum(p.current || 0);
     $('#nowHint').textContent = (Number(p.current) > 0) ? t('display.nowHintActive') : t('display.nowHint');
     $('#statLast').textContent = fmtNum(p.lastIssued || 0);
-    $('#statWaiting').textContent = fmtNum(Math.max(0, (p.lastIssued||0) - (p.current||0)));
+    $('#statWaiting').textContent = fmtNum(window.HiQueueCore
+      ? window.HiQueueCore.waitingCount(p.lastIssued, p.current, p.cancelled)
+      : Math.max(0, (p.lastIssued || 0) - (p.current || 0)));
     $('#staffCurrentNumber').textContent = displayNum(p.current || 0);
     $('#staffNextNumber').textContent = fmtNum((p.current || 0) + 1);
 
@@ -1163,7 +1165,10 @@
       const reportBtn = $('#reportMissedBtn');
       if (reportBtn) reportBtn.disabled = state.reportedTicket === my;
     } else {
-      const ahead = my - current - 1; // people strictly before me
+      // Skip cancelled numbers: they are not people waiting.
+      const ahead = window.HiQueueCore
+        ? window.HiQueueCore.countAhead(current, my, p.cancelled)
+        : Math.max(0, my - current - 1);
       if (ahead === 0) {
         pill.classList.add('near');
         pill.textContent = t('display.nextPerson');

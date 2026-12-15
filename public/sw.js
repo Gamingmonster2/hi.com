@@ -1,5 +1,5 @@
 const CACHE = 'hi-queue-v4';
-const ASSETS = ['/', '/index.html', '/styles.css', '/app.js', '/qrcode.min.js', '/icon.svg', '/manifest.webmanifest'];
+const ASSETS = ['/', '/index.html', '/styles.css', '/app.js', '/queue-core.js', '/qrcode.min.js', '/icon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
