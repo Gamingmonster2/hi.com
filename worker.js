@@ -97,6 +97,110 @@ function makePin() {
   return String(1000 + Math.floor(Math.random() * 9000));
 }
 
+// ---------------- Web Push (VAPID + aes128gcm) ----------------
+function b64uDecode(value) {
+  const str = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
+  const pad = '='.repeat((4 - (str.length % 4)) % 4);
+  const raw = atob(str + pad);
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
+
+function b64uEncode(bytes) {
+  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let str = '';
+  for (const b of arr) str += String.fromCharCode(b);
+  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function concatBytes(...parts) {
+  const total = parts.reduce((n, p) => n + p.length, 0);
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const p of parts) { out.set(p, at); at += p.length; }
+  return out;
+}
+
+async function hkdfBits(salt, ikm, info, length) {
+  const key = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, key, length * 8);
+  return new Uint8Array(bits);
+}
+
+// WebCrypto may return ECDSA as DER; VAPID needs raw r||s (64 bytes).
+function ecdsaToRaw(sig) {
+  if (sig[0] !== 0x30) return sig;
+  let i = 2;
+  const rLen = sig[i + 1]; const r = sig.slice(i + 2, i + 2 + rLen); i += 2 + rLen;
+  const sLen = sig[i + 1]; const s = sig.slice(i + 2, i + 2 + sLen);
+  const out = new Uint8Array(64);
+  out.set(r.slice(-32), 32 - Math.min(32, r.length));
+  out.set(s.slice(-32), 64 - Math.min(32, s.length));
+  return out;
+}
+
+async function vapidHeader(env, endpoint) {
+  const pub = String(env.VAPID_PUBLIC_KEY || '');
+  const priv = String(env.VAPID_PRIVATE_KEY || '');
+  if (!pub || !priv) return null;
+  const header = b64uEncode(new TextEncoder().encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
+  const claims = b64uEncode(new TextEncoder().encode(JSON.stringify({
+    aud: new URL(endpoint).origin,
+    exp: Math.floor(Date.now() / 1000) + 12 * 3600,
+    sub: String(env.VAPID_SUBJECT || 'mailto:admin@hi.com.ly'),
+  })));
+  const unsigned = header + '.' + claims;
+  const key = await crypto.subtle.importKey('pkcs8', b64uDecode(priv), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(unsigned)));
+  return `vapid t=${unsigned}.${b64uEncode(ecdsaToRaw(sig))}, k=${pub}`;
+}
+
+async function encryptPush(subscription, payloadText) {
+  const uaPublic = b64uDecode(subscription.keys && subscription.keys.p256dh);
+  const auth = b64uDecode(subscription.keys && subscription.keys.auth);
+  const asKeys = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPublic = new Uint8Array(await crypto.subtle.exportKey('raw', asKeys.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', uaPublic, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const ecdh = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, asKeys.privateKey, 256));
+  const ikm = await hkdfBits(auth, ecdh, concatBytes(new TextEncoder().encode('WebPush: info\0'), uaPublic, asPublic), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdfBits(salt, ikm, new TextEncoder().encode('Content-Encoding: aes128gcm\0'), 16);
+  const nonce = await hkdfBits(salt, ikm, new TextEncoder().encode('Content-Encoding: nonce\0'), 12);
+  const plain = new TextEncoder().encode(payloadText);
+  const record = new Uint8Array(plain.length + 1);
+  record.set(plain); record[plain.length] = 2;
+  const aes = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce, tagLength: 128 }, aes, record));
+  const head = new Uint8Array(16 + 4 + 1 + 65);
+  head.set(salt, 0);
+  new DataView(head.buffer).setUint32(16, 4096);
+  head[20] = 65;
+  head.set(asPublic, 21);
+  return concatBytes(head, cipher);
+}
+
+async function sendPush(env, subscription, payload) {
+  if (!subscription || !subscription.endpoint || !subscription.keys) return false;
+  try {
+    const auth = await vapidHeader(env, subscription.endpoint);
+    if (!auth) return false;
+    const body = await encryptPush(subscription, JSON.stringify(payload));
+    const res = await fetch(subscription.endpoint, {
+      method: 'POST',
+      headers: {
+        'Authorization': auth,
+        'Content-Encoding': 'aes128gcm',
+        'Content-Type': 'application/octet-stream',
+        'TTL': '86400',
+        'Urgency': payload.urgency || 'high',
+      },
+      body,
+    });
+    return res.status === 201 || res.status === 200 || res.status === 202;
+  } catch {
+    return false;
+  }
+}
+
 export class QueueRoom {
   constructor(state, env) {
     this.state = state;
@@ -135,6 +239,33 @@ export class QueueRoom {
   async alarm() {
     // Called by Cloudflare when the 24h TTL expires.
     await this.clear();
+  }
+
+  // Send Web Push to the devices that subscribed to this place.
+  async notifyPush(p, kind, number) {
+    const subs = p.subscriptions && typeof p.subscriptions === 'object' ? p.subscriptions : null;
+    if (!subs) return;
+    const n = Number(number) || 0;
+    const jobs = [];
+    for (const [id, entry] of Object.entries(subs)) {
+      if (!entry || !entry.subscription) continue;
+      const staff = entry.role === 'staff';
+      let send = false;
+      if (kind === 'turn' || kind === 'near') send = !staff && Number(entry.ticket) === n;
+      else send = staff;
+      if (!send) continue;
+      const en = entry.lang === 'en';
+      let title = '';
+      let body = '';
+      if (kind === 'turn') { title = en ? 'Your turn' : 'حان دورك'; body = en ? `Number ${n} — please go now.` : `الرقم ${n} — توجّه الآن.`; }
+      else if (kind === 'near') { title = en ? 'Your turn is near' : 'اقترب دورك'; body = en ? `Get ready: number ${n}.` : `استعد: الرقم ${n}.`; }
+      else if (kind === 'staffNext') { title = en ? 'Call now' : 'نادِ الآن'; body = en ? `Number ${n} is up.` : `دور الرقم ${n}.`; }
+      else if (kind === 'staffCancel') { title = en ? 'Customer cancelled' : 'إلغاء زبون'; body = en ? `Number ${n} was cancelled.` : `تم إلغاء الرقم ${n}.`; }
+      else { title = en ? 'Customer request' : 'طلب زبون'; body = en ? `Number ${n} missed the turn and asks to enter.` : `الرقم ${n} فاته الدور ويطلب الدخول.`; }
+      jobs.push(sendPush(this.env, entry.subscription, { title, body, tag: `hi-${p.code}-${kind}-${n}`, url: `/p/${p.code}`, urgency: 'high' })
+        .then(ok => { if (!ok) delete subs[id]; }));
+    }
+    if (jobs.length) await Promise.allSettled(jobs);
   }
 
   async fetch(request) {
@@ -195,6 +326,9 @@ export class QueueRoom {
         if ((p.lastIssued || 0) >= 100) return json({ error: 'queue_full' }, 409);
         p.lastIssued = (p.lastIssued || 0) + 1;
         if (clientKey) p.clientTickets[clientKey] = p.lastIssued;
+        if (clientKey && p.subscriptions && p.subscriptions['cust:' + clientKey]) {
+          p.subscriptions['cust:' + clientKey].ticket = p.lastIssued;
+        }
         const keys = Object.keys(p.clientTickets);
         if (keys.length > 200) {
           for (const old of keys.slice(0, keys.length - 200)) delete p.clientTickets[old];
@@ -211,6 +345,37 @@ export class QueueRoom {
         return json({ ok: true, ...publicPlace(p), staffToken: p.staffToken });
       }
 
+      if (request.method === 'POST' && path === '/subscribe') {
+        const p = await this.load();
+        if (!p) return json({ error: 'not_found' }, 404);
+        const body = await readBody(request).catch(() => ({}));
+        const sub = body && body.subscription;
+        if (!sub || !sub.endpoint || !sub.keys || !sub.keys.p256dh || !sub.keys.auth) {
+          return json({ error: 'bad_subscription' }, 400);
+        }
+        const staffToken = String((body && body.staffToken) || '');
+        const isStaff = Boolean(staffToken && staffToken === p.staffToken);
+        const clientKey = String((body && body.clientKey) || '').slice(0, 80);
+        const ticket = Number(body && body.ticket) || 0;
+        if (!isStaff) {
+          const owned = Number((p.clientTickets || {})[clientKey]);
+          if (!clientKey || !owned || (ticket && owned !== ticket)) return json({ error: 'not_your_ticket' }, 403);
+        }
+        p.subscriptions = p.subscriptions && typeof p.subscriptions === 'object' ? p.subscriptions : {};
+        const id = isStaff ? 'staff:' + String(sub.endpoint).slice(-32) : 'cust:' + clientKey;
+        p.subscriptions[id] = {
+          subscription: sub,
+          role: isStaff ? 'staff' : 'customer',
+          ticket: isStaff ? 0 : (ticket || Number((p.clientTickets || {})[clientKey]) || 0),
+          lang: body && body.lang === 'en' ? 'en' : 'ar',
+          at: Date.now(),
+        };
+        const ids = Object.keys(p.subscriptions);
+        if (ids.length > 300) for (const old of ids.slice(0, ids.length - 300)) delete p.subscriptions[old];
+        await this.save(p);
+        return json({ ok: true });
+      }
+
       if (request.method === 'POST' && path === '/request') {
         const p = await this.load();
         if (!p) return json({ error: 'not_found' }, 404);
@@ -224,6 +389,7 @@ export class QueueRoom {
           p.requests.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, ticket, at: Date.now() });
           if (p.requests.length > 10) p.requests.splice(0, p.requests.length - 10);
           await this.save(p);
+          await this.notifyPush(p, 'staffRequest', ticket);
         }
         return json({ ok: true, ticket });
       }
@@ -266,6 +432,7 @@ export class QueueRoom {
         }
         p.requests = (Array.isArray(p.requests) ? p.requests : []).filter(r => Number(r.ticket) !== ticket);
         await this.save(p);
+        await this.notifyPush(p, 'staffCancel', ticket);
         return json({ ok: true, ticket, cancelCount: cc.count, cooldownUntil: cc.blockedUntil || 0, place: publicPlace(p) });
       }
 
@@ -325,6 +492,7 @@ export class QueueRoom {
           p.recallSeq = 0;
           p.recallNumber = 0;
           p.recallAt = 0;
+          p.subscriptions = Object.fromEntries(Object.entries(p.subscriptions || {}).filter(([, v]) => v && v.role === 'staff'));
           // cancelSeq keeps increasing so devices never mistake a reset for a new cancellation.
         } else if (action === 'set') {
           const n = Number(body.current);
@@ -334,6 +502,13 @@ export class QueueRoom {
           }
         }
         await this.save(p);
+        if (action === 'next') {
+          await this.notifyPush(p, 'turn', p.current);
+          await this.notifyPush(p, 'near', p.current + 1);
+          await this.notifyPush(p, 'staffNext', p.current);
+        } else if (action === 'recall') {
+          await this.notifyPush(p, 'turn', p.current);
+        }
         return json(publicPlace(p));
       }
 
@@ -452,7 +627,7 @@ export default {
     }
 
     if (url.pathname === '/api/health') {
-      return json({ ok: true, runtime: 'cloudflare-worker', storage: 'durable-objects', ttlHours: 24 });
+      return json({ ok: true, runtime: 'cloudflare-worker', storage: 'durable-objects', ttlHours: 24, push: Boolean(env.VAPID_PRIVATE_KEY && env.VAPID_PUBLIC_KEY) });
     }
 
     if (url.pathname === '/api/contact') {

@@ -2,6 +2,12 @@ name = "hi-queue"
 main = "worker.js"
 compatibility_date = "2026-12-15"
 
+[vars]
+TELEGRAM_CHAT_ID = "8047776069"
+SITE_NAME = "hi.com.ly"
+VAPID_PUBLIC_KEY = "BCxPqxd5qRBuem8bUX-3yqreS62BTUffPBuCTJKBreaMtxkJXhYdgTlCxrLwPDe7FVUkKN5ZOGa8wviIT-xQ99Q"
+VAPID_SUBJECT = "mailto:admin@hi.com.ly"
+
 [assets]
 directory = "./public"
 binding = "ASSETS"

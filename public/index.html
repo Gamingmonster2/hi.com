@@ -173,6 +173,8 @@
               <button class="dropdown-item" role="menuitem" id="menuToggleTheme" data-i18n="menu.theme">تبديل المظهر (ليلي/نهاري)</button>
               <button class="dropdown-item" role="menuitem" id="menuToggleLang" data-i18n="menu.lang">English</button>
               <button class="dropdown-item" role="menuitem" id="menuStaffEntry" data-i18n="menu.staff">دخول الموظف</button>
+              <button class="dropdown-item" role="menuitem" id="menuPro"><span data-i18n="menu.pro">النسخة الاحترافية</span><span class="soon-badge" data-i18n="pro.badge">قريباً</span></button>
+              <button class="dropdown-item" role="menuitem" id="menuContact" data-i18n="menu.contact">تواصل معنا</button>
               <div class="dropdown-sep"></div>
               <button class="dropdown-item danger" role="menuitem" id="menuClearLocal" data-i18n="menu.clear">مسح بيانات هذا الجهاز</button>
             </div>
@@ -374,6 +376,11 @@
                   <button class="mode-btn active" role="tab" aria-selected="true" data-mode="customer" id="modeCustomer" data-i18n="display.modeCustomer">زبون</button>
                   <button class="mode-btn" role="tab" aria-selected="false" data-mode="screen" id="modeScreen" data-i18n="display.modeScreen">شاشة</button>
                 </div>
+              </div>
+
+              <div class="push-note" id="pushNote" hidden>
+                <span class="push-note-text" id="pushNoteText" data-i18n="push.note">فعّل الإشعارات ليصلك دورك حتى والهاتف مقفل.</span>
+                <button class="btn btn-soft btn-sm" id="pushEnableBtn" type="button" data-i18n="push.enable">تفعيل</button>
               </div>
 
               <div class="call-banner" id="callBanner" hidden role="status" aria-live="assertive">
@@ -607,6 +614,88 @@
                 <button class="btn btn-soft" id="downloadQrGenBtn" type="button" data-i18n="share.downloadQr">تحميل QR</button>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRO VIEW -->
+      <section class="view" id="view-pro" data-view="pro">
+        <div class="content-wrap">
+          <div class="welcome-card pro-hero">
+            <div class="welcome-card-inner">
+              <span class="pro-badge" data-i18n="pro.badge">قريباً</span>
+              <p class="eyebrow" data-i18n="pro.eyebrow">النسخة الاحترافية</p>
+              <h2 class="welcome-title"><span data-i18n="pro.title">طابورك</span> <span class="welcome-title-accent" data-i18n="pro.title2">كما تحب.</span></h2>
+              <p class="welcome-lead" data-i18n="pro.lead">باقة للمؤسسات والعيادات: نطاق خاص، شعارك، أوضاع شاشة مرنة، تصدير، ودعم فني. نعمل عليها الآن وستُفتح بعد أول مجموعة زبائن حقيقيين.</p>
+              <div class="welcome-actions">
+                <button class="btn btn-primary" id="proContactBtn" type="button" data-i18n="pro.contactBtn">تواصل لمعرفة الأسعار</button>
+                <button class="btn btn-soft" id="proBackBtn" type="button" data-i18n="pro.back">رجوع</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-kicker" data-i18n="pro.tiersKicker">الاشتراكات</span>
+              <h2 class="panel-title" data-i18n="pro.tiersTitle">ثلاث باقات عند الإطلاق</h2>
+              <p class="panel-sub" data-i18n="pro.tiersSub">الأسعار تُحدد لاحقاً. تواصل مع المطور لمعرفة التفاصيل.</p>
+            </div>
+            <div class="pro-tiers">
+              <div class="pro-tier">
+                <h3 data-i18n="pro.tier.simple">بسيط</h3>
+                <p data-i18n="pro.tier.simpleText">لمكان واحد صغير: طابور أساسي، QR، ولوحة موظف.</p>
+                <span class="pro-soon" data-i18n="pro.soon">قريباً</span>
+              </div>
+              <div class="pro-tier">
+                <h3 data-i18n="pro.tier.starter">مبتدئ</h3>
+                <p data-i18n="pro.tier.starterText">للأماكن الصغيرة التي تحتاج شاشة عرض وتخصيصاً بسيطاً.</p>
+                <span class="pro-soon" data-i18n="pro.soon">قريباً</span>
+              </div>
+              <div class="pro-tier pro-tier-main">
+                <h3 data-i18n="pro.tier.pro">احترافي</h3>
+                <p data-i18n="pro.tier.proText">للعيادات والمؤسسات: نطاق فرعي، شعار، أوضاع شاشة، تصدير، ودعم أولوية.</p>
+                <span class="pro-soon" data-i18n="pro.soon">قريباً</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-kicker" data-i18n="pro.featuresKicker">ماذا ستضيف</span>
+              <h2 class="panel-title" data-i18n="pro.featuresTitle">ميزات تستحق الدفع</h2>
+            </div>
+            <div class="features-strip pro-features">
+              <div class="feature-item"><div><h3 data-i18n="pro.f.domain.title">نطاق فرعي</h3><p data-i18n="pro.f.domain.text">نطاق فرعي خاص بالمؤسسة أو العيادة.</p></div></div>
+              <div class="feature-item"><div><h3 data-i18n="pro.f.logo.title">شعارك</h3><p data-i18n="pro.f.logo.text">رفع الشعار الخاص بك داخل الصفحة.</p></div></div>
+              <div class="feature-item"><div><h3 data-i18n="pro.f.display.title">أوضاع الشاشة</h3><p data-i18n="pro.f.display.text">ألوان وأرقام وأوضاع عرض مخصصة.</p></div></div>
+              <div class="feature-item"><div><h3 data-i18n="pro.f.export.title">تصدير الطابور</h3><p data-i18n="pro.f.export.text">تصدير ومشاركة الحالة بسهولة.</p></div></div>
+              <div class="feature-item"><div><h3 data-i18n="pro.f.support.title">دعم أولوية</h3><p data-i18n="pro.f.support.text">دعم فني وأولوية في الإصلاحات.</p></div></div>
+              <div class="feature-item"><div><h3 data-i18n="pro.f.agency.title">تخصيص عبر الوكالة</h3><p data-i18n="pro.f.agency.text">تعديلات حسب طلبك من فريقنا.</p></div></div>
+              <div class="feature-item"><div><h3 data-i18n="pro.f.qr.title">QR جاهز</h3><p data-i18n="pro.f.qr.text">طباعة QR وتجهيز لوحة العرض.</p></div></div>
+              <div class="feature-item"><div><h3 data-i18n="pro.f.teams.title">عدة موظفين</h3><p data-i18n="pro.f.teams.text">صلاحيات وأجهزة متعددة للموظفين.</p></div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-kicker" data-i18n="pro.payKicker">الدفع</span>
+              <h2 class="panel-title" data-i18n="pro.payTitle">طرق الدفع</h2>
+              <p class="panel-sub" data-i18n="pro.payNote">الأسعار لم تُحدد بعد. التفاصيل تُناقش عند التواصل.</p>
+            </div>
+            <ul class="pro-pay-list">
+              <li data-i18n="pro.pay.cash">كاش عند الاستلام أو عبر مندوب الشركة</li>
+              <li data-i18n="pro.pay.bank">تحويل إلى الحساب البنكي</li>
+              <li data-i18n="pro.pay.instant">الدفع الفوري من المصرف</li>
+            </ul>
+          </div>
+
+          <div class="panel" id="proContact">
+            <div class="panel-head">
+              <span class="panel-kicker" data-i18n="pro.contactKicker">تواصل</span>
+              <h2 class="panel-title" data-i18n="pro.contactTitle">تواصل معنا</h2>
+              <p class="panel-sub" data-i18n="pro.contactText">أرسل ملاحظتك أو اسم عيادتك من نموذج التواصل في الصفحة الرئيسية، وسنعاود الاتصال بك. قناة تيليجرام ستُضاف قريباً.</p>
+            </div>
+            <button class="btn btn-primary btn-full" id="proContactInline" type="button" data-i18n="pro.contactBtn">تواصل لمعرفة الأسعار</button>
           </div>
         </div>
       </section>

@@ -1,4 +1,4 @@
-const CACHE = 'hi-queue-v5';
+const CACHE = 'hi-queue-v6';
 const ASSETS = ['/', '/index.html', '/styles.css', '/app.js', '/queue-core.js', '/qrcode.min.js', '/queue-icon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
@@ -6,6 +6,7 @@ self.addEventListener('install', (e) => {
     caches.open(CACHE)
       .then((c) => c.addAll(ASSETS))
       .catch(() => {})
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -13,6 +14,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
 
@@ -65,5 +67,35 @@ self.addEventListener('fetch', (e) => {
         return res;
       })
       .catch(() => caches.match(e.request, { ignoreSearch: true }))
+  );
+});
+
+// Real background notifications: arrive even when the page is closed.
+self.addEventListener('push', (e) => {
+  let data = {};
+  try { data = e.data ? e.data.json() : {}; } catch {}
+  const title = data.title || 'hi.com.ly';
+  const options = {
+    body: data.body || '',
+    icon: '/queue-icon.svg',
+    badge: '/queue-icon.svg',
+    tag: data.tag || 'hi-queue',
+    renotify: true,
+    vibrate: [300, 100, 300, 100, 500],
+    data: { url: data.url || '/' },
+  };
+  e.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if (c.url.includes(new URL(url, self.location.origin).origin)) return c.focus();
+      }
+      return clients.openWindow(url);
+    })
   );
 });

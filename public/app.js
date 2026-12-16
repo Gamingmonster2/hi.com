@@ -200,6 +200,10 @@
       'msg.issued': 'تم إصدار الرقم {n}.',
       'msg.cleared': 'تم مسح البيانات المحلية من هذا الجهاز.',
       'msg.notifyOn': 'سيتم تنبيهك عندما يقترب دورك.',
+      'msg.pushOn': 'تم تفعيل الإشعارات. ستصلك حتى والشاشة مقفلة.',
+      'push.note': 'فعّل الإشعارات ليصلك دورك حتى والهاتف مقفل.',
+      'push.noteStaff': 'فعّل الإشعارات لتصلك الإلغاءات والطلبات حتى لو قفلت الشاشة.',
+      'push.enable': 'تفعيل',
       'msg.notifyBlocked': 'اسمح بالإشعارات من المتصفح لتفعيل التنبيه.',
       'msg.notifyUnsupported': 'المتصفح لا يدعم الإشعارات. اترك الصفحة مفتوحة وسننبّهك داخلها.',
       'msg.staffUnlocked': 'تم فتح لوحة التحكم.',
@@ -228,7 +232,54 @@
       'confirm.forgetPlace': 'حذف المكان {code} من هذا الجهاز؟ (نسخة الخادم تُحذف تلقائياً بعد 24 ساعة)',
       'place.delete': 'حذف هذا المكان من الجهاز',
       'place.defaultName': 'مكان بدون اسم',
-      'place.notSet': '—'
+      'place.notSet': '—',
+      'menu.pro': 'النسخة الاحترافية',
+      'menu.contact': 'تواصل معنا',
+      'pro.badge': 'قريباً',
+      'pro.eyebrow': 'النسخة الاحترافية',
+      'pro.title': 'طابورك',
+      'pro.title2': 'كما تحب.',
+      'pro.lead': 'باقة للمؤسسات والعيادات: نطاق خاص، شعارك، أوضاع شاشة مرنة، تصدير، ودعم فني. نعمل عليها الآن وستُفتح بعد أول مجموعة زبائن حقيقيين.',
+      'pro.contactBtn': 'تواصل لمعرفة الأسعار',
+      'pro.back': 'رجوع',
+      'pro.tiersKicker': 'الاشتراكات',
+      'pro.tiersTitle': 'ثلاث باقات عند الإطلاق',
+      'pro.tiersSub': 'الأسعار تُحدد لاحقاً. تواصل مع المطور لمعرفة التفاصيل.',
+      'pro.tier.simple': 'بسيط',
+      'pro.tier.simpleText': 'لمكان واحد صغير: طابور أساسي، QR، ولوحة موظف.',
+      'pro.tier.starter': 'مبتدئ',
+      'pro.tier.starterText': 'للأماكن الصغيرة التي تحتاج شاشة عرض وتخصيصاً بسيطاً.',
+      'pro.tier.pro': 'احترافي',
+      'pro.tier.proText': 'للعيادات والمؤسسات: نطاق فرعي، شعار، أوضاع شاشة، تصدير، ودعم أولوية.',
+      'pro.soon': 'قريباً',
+      'pro.featuresKicker': 'ماذا ستضيف',
+      'pro.featuresTitle': 'ميزات تستحق الدفع',
+      'pro.f.domain.title': 'نطاق فرعي',
+      'pro.f.domain.text': 'نطاق فرعي خاص بالمؤسسة أو العيادة.',
+      'pro.f.logo.title': 'شعارك',
+      'pro.f.logo.text': 'رفع الشعار الخاص بك داخل الصفحة.',
+      'pro.f.display.title': 'أوضاع الشاشة',
+      'pro.f.display.text': 'ألوان وأرقام وأوضاع عرض مخصصة.',
+      'pro.f.export.title': 'تصدير الطابور',
+      'pro.f.export.text': 'تصدير ومشاركة الحالة بسهولة.',
+      'pro.f.support.title': 'دعم أولوية',
+      'pro.f.support.text': 'دعم فني وأولوية في الإصلاحات.',
+      'pro.f.agency.title': 'تخصيص عبر الوكالة',
+      'pro.f.agency.text': 'تعديلات حسب طلبك من فريقنا.',
+      'pro.f.qr.title': 'QR جاهز',
+      'pro.f.qr.text': 'طباعة QR وتجهيز لوحة العرض.',
+      'pro.f.teams.title': 'عدة موظفين',
+      'pro.f.teams.text': 'صلاحيات وأجهزة متعددة للموظفين.',
+      'pro.payKicker': 'الدفع',
+      'pro.payTitle': 'طرق الدفع',
+      'pro.payNote': 'الأسعار لم تُحدد بعد. التفاصيل تُناقش عند التواصل.',
+      'pro.pay.cash': 'كاش عند الاستلام أو عبر مندوب الشركة',
+      'pro.pay.bank': 'تحويل إلى الحساب البنكي',
+      'pro.pay.instant': 'الدفع الفوري من المصرف',
+      'pro.contactKicker': 'تواصل',
+      'pro.contactTitle': 'تواصل معنا',
+      'pro.contactText': 'أرسل ملاحظتك أو اسم عيادتك من نموذج التواصل في الصفحة الرئيسية، وسنعاود الاتصال بك. قناة تيليجرام ستُضاف قريباً.'
+
     },
     en: {
       'hero.eyebrow': 'A simple queue system for real places',
@@ -426,6 +477,10 @@
       'msg.issued': 'Number {n} was issued.',
       'msg.cleared': 'Local data was cleared from this device.',
       'msg.notifyOn': 'You will be notified when your turn is near.',
+      'msg.pushOn': 'Notifications enabled. They arrive even when the screen is locked.',
+      'push.note': 'Enable notifications to get your turn even when the phone is locked.',
+      'push.noteStaff': 'Enable notifications for cancellations and requests even when the screen is locked.',
+      'push.enable': 'Enable',
       'msg.notifyBlocked': 'Allow browser notifications to enable alerts.',
       'msg.notifyUnsupported': 'This browser does not support notifications. Keep the page open and we will alert you inside it.',
       'msg.staffUnlocked': 'Control panel unlocked.',
@@ -454,7 +509,54 @@
       'confirm.forgetPlace': 'Remove place {code} from this device? (The server copy expires after 24 hours.)',
       'place.delete': 'Remove this place from this device',
       'place.defaultName': 'Unnamed place',
-      'place.notSet': '—'
+      'place.notSet': '—',
+      'menu.pro': 'Pro version',
+      'menu.contact': 'Contact us',
+      'pro.badge': 'Soon',
+      'pro.eyebrow': 'Pro version',
+      'pro.title': 'Your queue,',
+      'pro.title2': 'your way.',
+      'pro.lead': 'A plan for clinics and businesses: your own domain, logo, flexible display modes, export and technical support. We are building it now and will open it after the first real customers.',
+      'pro.contactBtn': 'Contact for pricing',
+      'pro.back': 'Back',
+      'pro.tiersKicker': 'Plans',
+      'pro.tiersTitle': 'Three plans at launch',
+      'pro.tiersSub': 'Pricing will be announced later. Contact the developer for details.',
+      'pro.tier.simple': 'Simple',
+      'pro.tier.simpleText': 'For one small place: basic queue, QR and staff panel.',
+      'pro.tier.starter': 'Starter',
+      'pro.tier.starterText': 'For small places that need a display screen and light customization.',
+      'pro.tier.pro': 'Professional',
+      'pro.tier.proText': 'For clinics and organizations: subdomain, logo, display modes, export and priority support.',
+      'pro.soon': 'Soon',
+      'pro.featuresKicker': 'What Pro adds',
+      'pro.featuresTitle': 'Features worth paying for',
+      'pro.f.domain.title': 'Subdomain',
+      'pro.f.domain.text': 'A subdomain for your clinic or organization.',
+      'pro.f.logo.title': 'Your logo',
+      'pro.f.logo.text': 'Upload your own logo into the page.',
+      'pro.f.display.title': 'Display modes',
+      'pro.f.display.text': 'Custom colors, numbers and screen layouts.',
+      'pro.f.export.title': 'Queue export',
+      'pro.f.export.text': 'Export and share the queue state easily.',
+      'pro.f.support.title': 'Priority support',
+      'pro.f.support.text': 'Technical support and faster fixes.',
+      'pro.f.agency.title': 'Agency customization',
+      'pro.f.agency.text': 'Changes made by our team on request.',
+      'pro.f.qr.title': 'QR ready',
+      'pro.f.qr.text': 'QR printing and display setup.',
+      'pro.f.teams.title': 'Multiple staff',
+      'pro.f.teams.text': 'Roles and multiple staff devices.',
+      'pro.payKicker': 'Payment',
+      'pro.payTitle': 'Payment methods',
+      'pro.payNote': 'Pricing is not set yet. Details are discussed on contact.',
+      'pro.pay.cash': 'Cash on delivery or through a company representative',
+      'pro.pay.bank': 'Bank transfer',
+      'pro.pay.instant': 'Instant payment from your bank',
+      'pro.contactKicker': 'Contact',
+      'pro.contactTitle': 'Contact us',
+      'pro.contactText': 'Send your note or clinic name through the contact form on the home page and we will get back to you. A Telegram channel will be added soon.'
+
     }
   };
 
@@ -462,6 +564,7 @@
   const $$ = (s, ctx=document) => Array.from(ctx.querySelectorAll(s));
 
   const DAY_MS = 24 * 60 * 60 * 1000;
+  const VAPID_PUBLIC_KEY = 'BCxPqxd5qRBuem8bUX-3yqreS62BTUffPBuCTJKBreaMtxkJXhYdgTlCxrLwPDe7FVUkKN5ZOGa8wviIT-xQ99Q';
   const APP_VERSION = 'v3';
 
   const state = {
@@ -752,6 +855,42 @@
     return value;
   }
 
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = atob(base64);
+    return Uint8Array.from(raw, c => c.charCodeAt(0));
+  }
+
+  // Subscribe this device to real background notifications (Web Push).
+  async function subscribePush() {
+    if (!state.place) return null;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) return null;
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+        });
+      }
+      await api(`/api/places/${encodeURIComponent(state.place.code)}/subscribe`, {
+        method: 'POST',
+        body: JSON.stringify({
+          subscription: sub.toJSON(),
+          clientKey: clientKey(state.place.code),
+          ticket: Number(state.myTicket) || 0,
+          staffToken: state.staffToken || undefined,
+          lang: state.lang,
+        }),
+      });
+      return sub;
+    } catch {
+      return null;
+    }
+  }
+
   // ---------------- API ----------------
   async function api(path, opts={}) {
     const res = await fetch(path, {
@@ -785,11 +924,13 @@
     if (pathParts[0] === 'p' && pathParts[1]) return { name: 'place', code: decodeURIComponent(pathParts[1]), staffToken, auto };
     if (pathParts[0] === 'display' && pathParts[1]) return { name: 'display', code: decodeURIComponent(pathParts[1]) };
     if (pathParts[0] === 'qr') return { name: 'qr' };
+    if (pathParts[0] === 'pro') return { name: 'pro' };
 
     if (parts.length === 0) return { name: 'home' };
     if (parts[0] === 'p' && parts[1]) return { name: 'place', code: decodeURIComponent(parts[1]), staffToken, auto };
     if (parts[0] === 'display' && parts[1]) return { name: 'display', code: decodeURIComponent(parts[1]) };
     if (parts[0] === 'qr') return { name: 'qr' };
+    if (parts[0] === 'pro') return { name: 'pro' };
     if (parts[0] === 'create') return { name: 'home', focusCreate: true };
     return { name: 'home' };
   }
@@ -830,6 +971,9 @@
     } else if (route.name === 'qr') {
       showView('qr');
       renderQrGenerator();
+    } else if (route.name === 'pro') {
+      showView('pro');
+      updateTopbar();
     } else {
       showView('home');
       renderRecent();
@@ -1058,6 +1202,7 @@
     renderStaffCancellations(p);
     renderStaffIssued();
     updateTicketUI();
+    syncNotifyButton();
   }
 
   function renderStaffRequests(p) {
@@ -1234,15 +1379,27 @@
   function syncNotifyButton() {
     const btn = $('#enableNotifyBtn');
     const label = $('#enableNotifyLabel');
-    if (!btn) return;
     const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
-    if (perm === 'granted') {
-      label.textContent = t('display.notifyEnabled');
-      btn.disabled = false;
-    } else {
-      label.textContent = t('display.enableNotify');
-      btn.disabled = false;
+    if (btn && label) {
+      if (perm === 'granted') {
+        label.textContent = t('display.notifyEnabled');
+        btn.disabled = false;
+      } else {
+        label.textContent = t('display.enableNotify');
+        btn.disabled = false;
+      }
     }
+    const note = $('#pushNote');
+    const noteText = $('#pushNoteText');
+    const pushBtn = $('#pushEnableBtn');
+    const supported = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+    if (note) note.hidden = !(supported && perm !== 'granted');
+    if (noteText) {
+      const key = state.staffToken ? 'push.noteStaff' : 'push.note';
+      noteText.dataset.i18n = key;
+      noteText.textContent = t(key);
+    }
+    if (pushBtn) pushBtn.disabled = perm === 'denied';
   }
 
   async function enableNotifications() {
@@ -1256,7 +1413,8 @@
     try {
       const perm = await Notification.requestPermission();
       if (perm === 'granted') {
-        toast(t('msg.notifyOn'));
+        const sub = await subscribePush();
+        toast(t(sub ? 'msg.pushOn' : 'msg.notifyOn'));
         syncNotifyButton();
         await showSystemNotification('hi.com.ly', state.lang === 'ar' ? 'تم تفعيل التنبيه.' : 'Notifications enabled.', 'hi-enabled');
       } else {
@@ -1641,6 +1799,7 @@
     if ($('#cancelledBox')) $('#cancelledBox').hidden = true;
     if (data.place) state.place = data.place;
     renderLiveUpdate(state.place);
+    if ('Notification' in window && Notification.permission === 'granted') subscribePush();
     if (messageKey) toast(t(messageKey));
     return true;
   }
@@ -2108,6 +2267,7 @@
 
     on('#takeNumberBtn', 'click', () => state.staffToken ? issueNumberForCustomer() : takeNumber(false));
     on('#enableNotifyBtn', 'click', enableNotifications);
+    on('#pushEnableBtn', 'click', enableNotifications);
     on('#newNumberBtn', 'click', () => takeNumber(true));
     on('#reportMissedBtn', 'click', reportMissedTurn);
     on('#cancelTicketBtn', 'click', cancelMyTicket);
@@ -2255,6 +2415,18 @@
       const staff = state.staffToken ? ($('#staffControls') || $('#staffLock')) : $('#staffLock');
       if (staff) staff.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
+    const openContactForm = () => {
+      navigate('#/');
+      setTimeout(() => {
+        const el = $('#feedbackPanel');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 200);
+    };
+    on('#menuPro', 'click', () => { closeMenus(); navigate('#/pro'); });
+    on('#menuContact', 'click', () => { closeMenus(); openContactForm(); });
+    on('#proContactBtn', 'click', openContactForm);
+    on('#proContactInline', 'click', openContactForm);
+    on('#proBackBtn', 'click', () => navigate('#/'));
 
     // side tabs
     $$('.side-tab').forEach(tab => tab.addEventListener('click', () => {
@@ -2322,6 +2494,10 @@
     } else if (route.name === 'qr') {
       if (eyebrow) eyebrow.textContent = 'hi.com.ly';
       if (title) title.textContent = t('qrgen.title');
+      if (live) live.hidden = true;
+    } else if (route.name === 'pro') {
+      if (eyebrow) eyebrow.textContent = 'hi.com.ly';
+      if (title) title.textContent = t('menu.pro');
       if (live) live.hidden = true;
     } else {
       if (eyebrow) eyebrow.textContent = 'hi.com.ly';
