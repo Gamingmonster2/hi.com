@@ -215,19 +215,36 @@ export class QueueRoom {
     this.data = null;
   }
 
+  // The place identity (code, name, PIN, staff token, QR) is permanent.
+  // Only the queue session resets after 24h of inactivity, so a printed QR
+  // keeps working forever.
+  resetSession(p) {
+    p.current = 0;
+    p.lastIssued = 0;
+    p.requests = [];
+    p.cancelled = [];
+    p.cancellations = [];
+    p.cancelCounts = {};
+    p.clientTickets = {};
+    p.recallSeq = 0;
+    p.recallNumber = 0;
+    p.recallAt = 0;
+    p.subscriptions = Object.fromEntries(Object.entries(p.subscriptions || {}).filter(([, v]) => v && v.role === 'staff'));
+  }
+
   async load() {
-    if (this.data) {
-      if (Date.now() - (this.data.updatedAt || 0) <= DAY_MS) return this.data;
-      await this.clear();
-      return null;
+    let stored = this.data;
+    if (!stored) {
+      stored = await this.state.storage.get('queue');
+      if (!stored) return null;
     }
-    const stored = await this.state.storage.get('queue');
-    if (stored && Date.now() - (stored.updatedAt || 0) <= DAY_MS) {
-      this.data = stored;
-      return stored;
+    this.data = stored;
+    if (Date.now() - (stored.updatedAt || 0) > DAY_MS) {
+      this.resetSession(stored);
+      stored.updatedAt = Date.now();
+      await this.state.storage.put('queue', stored);
     }
-    if (stored) await this.clear();
-    return null;
+    return stored;
   }
 
   async save(p) {
@@ -244,8 +261,15 @@ export class QueueRoom {
   }
 
   async alarm() {
-    // Called by Cloudflare when the 24h TTL expires.
-    await this.clear();
+    // Called by Cloudflare after 24h. Keep the place and reset only the session.
+    const p = await this.state.storage.get('queue');
+    if (!p) return;
+    if (Date.now() - (p.updatedAt || 0) >= DAY_MS) {
+      this.resetSession(p);
+      p.updatedAt = Date.now();
+      this.data = p;
+      await this.state.storage.put('queue', p);
+    }
   }
 
   // Send Web Push to the devices that subscribed to this place.
