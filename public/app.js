@@ -174,12 +174,15 @@
       'footer.clear': 'مسح البيانات المحلية',
       'footer.note': 'تُحذف بيانات كل مكان تلقائياً بعد 24 ساعة من آخر تغيير.',
       'err.nameRequired': 'اكتب اسم المكان أولاً.',
+      'err.maxPlaces': 'الحد الأقصى 5 أماكن على هذا الجهاز. احذف مكاناً قديماً أولاً.',
       'err.codeRequired': 'أدخل كود المكان.',
       'err.notFound': 'لم نجد هذا المكان. تأكد من الكود أو أنشئ مكاناً جديداً.',
       'err.generic': 'حدث خطأ. حاول مرة أخرى.',
       'app.error': 'حدث خطأ غير متوقع. إن تكرر، حدّث الصفحة.',
       'err.pin': 'رمز PIN غير صحيح.',
       'err.create': 'تعذر إنشاء الصفحة. حاول مرة أخرى.',
+      'err.queueFull': 'الطابور ممتلئ (100 رقم). تواصل مع إدارة الموقع لزيادة طول الطابور.',
+      'err.cancelCooldown': 'يمكنك المحاولة بعد {min} دقيقة، أو توجه إلى الموظف المسؤول ليأخذ لك رقماً جديداً.',
       'msg.created': 'تم إنشاء صفحة المكان.',
       'msg.copied': 'تم نسخ الرابط.',
       'msg.copiedCode': 'تم نسخ الكود.',
@@ -188,6 +191,8 @@
       'msg.reset': 'تم تصفير الطابور.',
       'msg.reported': 'تم إبلاغ الموظف.',
       'msg.cancelled': 'تم إلغاء رقمك.',
+      'msg.cancelWarning': 'تحذير: بعد الإلغاء الثالث ستنتظر ساعة أو تتوجه إلى الموظف المسؤول.',
+      'msg.cancelCooldown': 'توقف مؤقت: بعد ساعة يمكنك المواصلة، أو توجه إلى الموظف المسؤول وسيعطيك رقماً جديداً.',
       'msg.cancelFail': 'تعذر إلغاء الرقم. حاول مرة أخرى.',
       'msg.reportFail': 'تعذر إبلاغ الموظف. حاول مرة أخرى.',
       'msg.recall': 'تم إعادة النداء.',
@@ -220,6 +225,8 @@
       'confirm.reset': 'هل تريد تصفير طابور اليوم؟ سيتم حذف الأرقام الحالية.',
       'confirm.cancelTicket': 'هل تريد إلغاء رقمك؟ سيخرج من الطابور.',
       'confirm.clearLocal': 'هل تريد مسح البيانات المحلية من هذا المتصفح؟',
+      'confirm.forgetPlace': 'حذف المكان {code} من هذا الجهاز؟ (نسخة الخادم تُحذف تلقائياً بعد 24 ساعة)',
+      'place.delete': 'حذف هذا المكان من الجهاز',
       'place.defaultName': 'مكان بدون اسم',
       'place.notSet': '—'
     },
@@ -393,12 +400,15 @@
       'footer.clear': 'Clear local data',
       'footer.note': 'Each place is deleted automatically 24 hours after its last change.',
       'err.nameRequired': 'Please enter the place name first.',
+      'err.maxPlaces': 'You can keep 5 places on this device. Delete an old one first.',
       'err.codeRequired': 'Enter the place code.',
       'err.notFound': 'We could not find this place. Check the code, or create a new place.',
       'err.generic': 'Something went wrong. Please try again.',
       'app.error': 'Something unexpected happened. If it repeats, reload the page.',
       'err.pin': 'Incorrect PIN.',
       'err.create': 'Could not create the page. Please try again.',
+      'err.queueFull': 'The queue is full (100 numbers). Please contact the site admin to extend it.',
+      'err.cancelCooldown': 'You can try again in {min} minutes, or go to the staff member to get a new number.',
       'msg.created': 'The place page was created.',
       'msg.copied': 'Link copied.',
       'msg.copiedCode': 'Code copied.',
@@ -407,6 +417,8 @@
       'msg.reset': 'The queue was reset.',
       'msg.reported': 'The staff was notified.',
       'msg.cancelled': 'Your number was cancelled.',
+      'msg.cancelWarning': 'Warning: after a third cancellation you will wait an hour or go to the staff member.',
+      'msg.cancelCooldown': 'Paused: you can continue in an hour, or go to the staff member for a new number.',
       'msg.cancelFail': 'Could not cancel the number. Try again.',
       'msg.reportFail': 'Could not notify the staff. Try again.',
       'msg.recall': 'The number was called again.',
@@ -439,6 +451,8 @@
       'confirm.reset': 'Reset today\'s queue? Current numbers will be cleared.',
       'confirm.cancelTicket': 'Cancel your number? You will leave the queue.',
       'confirm.clearLocal': 'Clear local data from this browser?',
+      'confirm.forgetPlace': 'Remove place {code} from this device? (The server copy expires after 24 hours.)',
+      'place.delete': 'Remove this place from this device',
       'place.defaultName': 'Unnamed place',
       'place.notSet': '—'
     }
@@ -517,6 +531,17 @@
     updateTicketUI();
   }
   // ---------------- utilities ----------------
+  function toastApiError(e) {
+    if (e && e.status === 409 && e.data && e.data.error === 'queue_full') {
+      toast(t('err.queueFull'));
+    } else if (e && e.status === 429 && e.data && e.data.error === 'cancel_cooldown') {
+      const mins = Math.max(1, Math.ceil((Number(e.data.retryAt || 0) - Date.now()) / 60000));
+      toast(t('err.cancelCooldown', { min: fmtNum(mins) }));
+    } else {
+      toast(t('err.generic'));
+    }
+  }
+
   function toast(msg) {
     const wrap = $('#toastWrap');
     const el = document.createElement('div');
@@ -1482,6 +1507,9 @@
     const err = $('#createError');
     err.textContent = '';
     if (!name) { err.textContent = t('err.nameRequired'); $('#placeName').focus(); return; }
+    let owners = {};
+    try { owners = JSON.parse(localStorage.getItem('hi_owned') || '{}'); } catch {}
+    if (Object.keys(owners).length >= 5) { err.textContent = t('err.maxPlaces'); return; }
     const btn = $('#createBtn');
     btn.disabled = true;
     try {
@@ -1495,8 +1523,6 @@
         savedAt: Date.now(),
         owner: true,
       });
-      // also store a generic local owner map
-      const owners = JSON.parse(localStorage.getItem('hi_owned') || '{}');
       owners[data.code] = { pin: data.pin, staffToken: data.staffToken, name: data.name, createdAt: Date.now() };
       localStorage.setItem('hi_owned', JSON.stringify(owners));
       toast(t('msg.created') + (state.lang === 'ar' ? ` (PIN: ${data.pin})` : ` (PIN: ${data.pin})`));
@@ -1650,8 +1676,9 @@
         body: JSON.stringify({ clientKey: clientKey(p.code) }),
       });
       applyTicket(data, p.code, 'msg.autoTicket');
-    } catch {
+    } catch (e) {
       // No number was taken; the large manual button remains available.
+      if (e && e.status === 409) toast(t('err.queueFull'));
     } finally {
       cleanAutoUrl();
       state.route.auto = false;
@@ -1671,7 +1698,7 @@
       state.reportedTicket = null;
       applyTicket(data, p.code, forceNew ? 'msg.newNumber' : 'msg.ticket');
     } catch (e) {
-      toast(t('err.generic'));
+      toastApiError(e);
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -1724,7 +1751,9 @@
         updateTicketUI();
       }
       if ($('#cancelledBox')) $('#cancelledBox').hidden = false;
-      toast(t('msg.cancelled'));
+      if (data && Number(data.cooldownUntil) > Date.now()) toast(t('msg.cancelCooldown'));
+      else if (data && Number(data.cancelCount) >= 2) toast(t('msg.cancelWarning'));
+      else toast(t('msg.cancelled'));
     } catch {
       toast(t('msg.cancelFail'));
     } finally {
@@ -1757,7 +1786,7 @@
       playBeep();
       toast(t('msg.issued', { n: fmtNum(data.ticket) }));
     } catch (e) {
-      toast(t('err.generic'));
+      toastApiError(e);
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -1839,7 +1868,8 @@
 
   function renderRecent() {
     const wrap = $('#recentPlaces');
-    const list = $('#recentList');
+    const list = $('#recentChips');
+    if (!wrap || !list) return;
     const items = getRecentPlaces();
     list.innerHTML = '';
     if (!items.length) { wrap.hidden = true; return; }
@@ -1851,6 +1881,62 @@
       a.innerHTML = `<span class="recent-chip-code">${escapeHtml(item.code)}</span><span>${escapeHtml(item.name || t('place.defaultName'))}</span>`;
       list.appendChild(a);
     }
+  }
+
+  function typeLabel(type) {
+    const known = ['clinic', 'barber', 'restaurant', 'government', 'other'];
+    return t(`type.${known.includes(type) ? type : 'other'}`);
+  }
+
+  function renderSidePlaces(items) {
+    const list = $('#recentList');
+    if (!list) return;
+    list.innerHTML = '';
+    for (const item of items) {
+      const row = document.createElement('div');
+      row.className = 'place-item-row';
+      const a = document.createElement('a');
+      a.className = 'place-item' + ((state.place && state.place.code === item.code) ? ' active' : '');
+      a.href = '#/p/' + encodeURIComponent(item.code);
+      const initial = (item.name || '#').trim().slice(0, 1).toUpperCase();
+      a.innerHTML = '<div class="place-item-avatar">' + escapeHtml(initial) + '</div><div class="place-item-body"><div class="place-item-top"><span class="place-item-name">' + escapeHtml(item.name || t('place.defaultName')) + '</span><span class="place-item-code">' + escapeHtml(item.code) + '</span></div><div class="place-item-sub">' + escapeHtml(typeLabel(item.type)) + '</div></div>';
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'place-item-del';
+      del.dataset.delCode = item.code;
+      del.setAttribute('aria-label', t('place.delete'));
+      del.title = t('place.delete');
+      del.textContent = '×';
+      row.appendChild(a);
+      row.appendChild(del);
+      list.appendChild(row);
+    }
+    const sideEmpty = $('#sideEmpty');
+    if (sideEmpty) sideEmpty.style.display = items.length ? 'none' : 'flex';
+  }
+
+  function renderSide() {
+    const active = document.querySelector('.side-tab.active');
+    const filter = active ? active.dataset.filter : 'all';
+    const items = getRecentPlaces().filter(it => filter !== 'owned' || (loadLocalPlace(it.code) || {}).staffToken);
+    renderSidePlaces(items);
+  }
+
+  function forgetPlace(code) {
+    for (const prefix of ['hi_place_', 'hi_client_', 'hi_auto_', 'hi_staff_issued_']) cacheDelete(prefix + code);
+    try {
+      const owned = JSON.parse(localStorage.getItem('hi_owned') || '{}');
+      delete owned[code];
+      localStorage.setItem('hi_owned', JSON.stringify(owned));
+    } catch {}
+    if (state.place && state.place.code === code) {
+      state.place = null;
+      state.myTicket = null;
+      state.staffToken = null;
+      navigate('#/');
+    }
+    renderRecent();
+    renderSide();
   }
 
   function renderQrInto(container, text) {
@@ -2174,21 +2260,17 @@
     $$('.side-tab').forEach(tab => tab.addEventListener('click', () => {
       $$('.side-tab').forEach(x => x.classList.remove('active'));
       tab.classList.add('active');
-      const filter = tab.dataset.filter;
-      const items = getRecentPlaces().filter(it => filter !== 'owned' || (loadLocalPlace(it.code) || {}).staffToken);
-      const list = $('#recentList');
-      if (!list) return;
-      list.innerHTML = '';
-      for (const item of items) {
-        const a = document.createElement('a');
-        a.className = 'place-item' + ((state.place && state.place.code === item.code) ? ' active' : '');
-        a.href = '#/p/' + encodeURIComponent(item.code);
-        const initial = (item.name || '#').trim().slice(0,1).toUpperCase();
-        a.innerHTML = '<div class="place-item-avatar">' + escapeHtml(initial) + '</div><div class="place-item-body"><div class="place-item-top"><span class="place-item-name">' + escapeHtml(item.name || t('place.defaultName')) + '</span><span class="place-item-code">' + escapeHtml(item.code) + '</span></div><div class="place-item-sub">' + escapeHtml(typeLabel(item.type)) + '</div></div>';
-        list.appendChild(a);
-      }
-      const sideEmpty = $('#sideEmpty'); if (sideEmpty) sideEmpty.style.display = items.length ? 'none' : 'flex';
+      renderSide();
     }));
+    on('#recentList', 'click', (e) => {
+      const btn = e.target.closest('[data-del-code]');
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const code = btn.dataset.delCode;
+      if (!confirm(t('confirm.forgetPlace', { code }))) return;
+      forgetPlace(code);
+    });
 
     window.addEventListener('hashchange', handleRoute);
 
@@ -2294,6 +2376,7 @@
     }
     renderQrInto($('#qrGenCanvas'), demoQr);
     renderRecent();
+    renderSide();
     handleRoute();
     registerSW();
     setTimeout(hideSplash, 700);

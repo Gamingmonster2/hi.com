@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
 const IDLE_MS = 24 * 60 * 60 * 1000; // auto-clean after 24h to keep memory small
 
 /** @type {Map<string, any>} */
@@ -228,6 +229,16 @@ async function handleApi(req, res, url) {
       if (ticket <= p.lastIssued && !cancelled.includes(ticket)) return json(res, 200, { ticket, place: publicPlace(p), reused: true });
       delete p.clientTickets[clientKey];
     }
+    if (clientKey) {
+      const counts = p.cancelCounts && typeof p.cancelCounts === 'object' ? p.cancelCounts : {};
+      const cc = counts[clientKey];
+      const now = Date.now();
+      if (cc) {
+        if (Number(cc.blockedUntil || 0) > now) return json(res, 429, { error: 'cancel_cooldown', retryAt: Number(cc.blockedUntil) });
+        if (Number(cc.blockedUntil || 0) > 0 || now - Number(cc.firstAt || 0) > HOUR_MS) delete counts[clientKey];
+      }
+    }
+    if (p.lastIssued >= 100) return json(res, 409, { error: 'queue_full' });
     p.lastIssued += 1;
     if (clientKey) p.clientTickets[clientKey] = p.lastIssued;
     const keys = Object.keys(p.clientTickets);
@@ -269,6 +280,17 @@ async function handleApi(req, res, url) {
     p.cancelled = (Array.isArray(p.cancelled) ? p.cancelled : []).map(Number);
     p.cancellations = Array.isArray(p.cancellations) ? p.cancellations : [];
     delete p.clientTickets[clientKey];
+    const now = Date.now();
+    p.cancelCounts = p.cancelCounts && typeof p.cancelCounts === 'object' ? p.cancelCounts : {};
+    let cc = p.cancelCounts[clientKey];
+    if (!cc || now - Number(cc.firstAt || 0) > HOUR_MS) cc = { count: 0, firstAt: now, blockedUntil: 0 };
+    cc.count += 1;
+    if (cc.count >= 3) cc.blockedUntil = now + HOUR_MS;
+    p.cancelCounts[clientKey] = cc;
+    const countKeys = Object.keys(p.cancelCounts);
+    if (countKeys.length > 200) {
+      for (const oldKey of countKeys.slice(0, countKeys.length - 200)) delete p.cancelCounts[oldKey];
+    }
     if (!p.cancelled.includes(ticket)) {
       p.cancelled.push(ticket);
       if (p.cancelled.length > 200) p.cancelled.splice(0, p.cancelled.length - 200);
@@ -279,7 +301,7 @@ async function handleApi(req, res, url) {
     p.requests = (Array.isArray(p.requests) ? p.requests : []).filter(r => Number(r.ticket) !== ticket);
     touch(p);
     broadcast(p);
-    return json(res, 200, { ok: true, ticket, place: publicPlace(p) });
+    return json(res, 200, { ok: true, ticket, cancelCount: cc.count, cooldownUntil: cc.blockedUntil || 0, place: publicPlace(p) });
   }
 
   const cancelAckMatch = pathname.match(/^\/api\/places\/([A-Za-z0-9_-]+)\/cancel-ack$/);
@@ -345,6 +367,7 @@ async function handleApi(req, res, url) {
       p.requests = [];
       p.cancelled = [];
       p.cancellations = [];
+      p.cancelCounts = {};
       p.recallSeq = 0;
       p.recallNumber = 0;
       p.recallAt = 0;

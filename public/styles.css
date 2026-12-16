@@ -650,3 +650,13 @@ body.display-only .main { min-height: 100vh; }
 }
 .cancelled-box[hidden] { display: none; }
 .cancelled-box p { margin: 0; font-size: 14px; color: var(--ink-muted); line-height: 1.7; }
+
+/* Side list: delete a place from this device */
+.place-item-row { display: flex; align-items: center; gap: 4px; }
+.place-item-row .place-item { flex: 1; min-width: 0; }
+.place-item-del {
+  flex: 0 0 auto; width: 30px; height: 30px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--ink-faint); font-size: 20px; line-height: 1;
+  cursor: pointer;
+}
+.place-item-del:hover { background: var(--bg-soft); color: #c0392b; }

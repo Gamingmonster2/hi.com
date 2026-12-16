@@ -4,6 +4,7 @@
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -180,7 +181,18 @@ export class QueueRoom {
           }
           delete p.clientTickets[clientKey];
         }
-        if ((p.lastIssued || 0) >= 9999) return json({ error: 'queue_full' }, 409);
+        if (clientKey) {
+          const counts = p.cancelCounts && typeof p.cancelCounts === 'object' ? p.cancelCounts : {};
+          const cc = counts[clientKey];
+          const now = Date.now();
+          if (cc) {
+            if (Number(cc.blockedUntil || 0) > now) {
+              return json({ error: 'cancel_cooldown', retryAt: Number(cc.blockedUntil) }, 429);
+            }
+            if (Number(cc.blockedUntil || 0) > 0 || now - Number(cc.firstAt || 0) > HOUR_MS) delete counts[clientKey];
+          }
+        }
+        if ((p.lastIssued || 0) >= 100) return json({ error: 'queue_full' }, 409);
         p.lastIssued = (p.lastIssued || 0) + 1;
         if (clientKey) p.clientTickets[clientKey] = p.lastIssued;
         const keys = Object.keys(p.clientTickets);
@@ -234,6 +246,17 @@ export class QueueRoom {
         p.cancelled = (Array.isArray(p.cancelled) ? p.cancelled : []).map(Number);
         p.cancellations = Array.isArray(p.cancellations) ? p.cancellations : [];
         delete p.clientTickets[clientKey];
+        const now = Date.now();
+        p.cancelCounts = p.cancelCounts && typeof p.cancelCounts === 'object' ? p.cancelCounts : {};
+        let cc = p.cancelCounts[clientKey];
+        if (!cc || now - Number(cc.firstAt || 0) > HOUR_MS) cc = { count: 0, firstAt: now, blockedUntil: 0 };
+        cc.count += 1;
+        if (cc.count >= 3) cc.blockedUntil = now + HOUR_MS;
+        p.cancelCounts[clientKey] = cc;
+        const countKeys = Object.keys(p.cancelCounts);
+        if (countKeys.length > 200) {
+          for (const old of countKeys.slice(0, countKeys.length - 200)) delete p.cancelCounts[old];
+        }
         if (!p.cancelled.includes(ticket)) {
           p.cancelled.push(ticket);
           if (p.cancelled.length > 200) p.cancelled.splice(0, p.cancelled.length - 200);
@@ -243,7 +266,7 @@ export class QueueRoom {
         }
         p.requests = (Array.isArray(p.requests) ? p.requests : []).filter(r => Number(r.ticket) !== ticket);
         await this.save(p);
-        return json({ ok: true, ticket, place: publicPlace(p) });
+        return json({ ok: true, ticket, cancelCount: cc.count, cooldownUntil: cc.blockedUntil || 0, place: publicPlace(p) });
       }
 
       // Staff acknowledges a cancellation: the number stays cancelled, but the
@@ -298,6 +321,7 @@ export class QueueRoom {
           p.requests = [];
           p.cancelled = [];
           p.cancellations = [];
+          p.cancelCounts = {};
           p.recallSeq = 0;
           p.recallNumber = 0;
           p.recallAt = 0;
