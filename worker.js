@@ -201,6 +201,13 @@ async function sendPush(env, subscription, payload) {
   }
 }
 
+async function recordActivity(env, entry) {
+  try {
+    const stub = env.QUEUE.get(env.QUEUE.idFromName('__registry__'));
+    await stub.fetch('https://queue.internal/registry-record', { method: 'POST', body: JSON.stringify(entry) });
+  } catch {}
+}
+
 export class QueueRoom {
   constructor(state, env) {
     this.state = state;
@@ -278,6 +285,35 @@ export class QueueRoom {
         return json({ exists: Boolean(p) }, p ? 200 : 404);
       }
 
+      // Central, durable usage registry (stored in a DO named __registry__).
+      if (request.method === 'POST' && path === '/registry-record') {
+        const entry = await readBody(request).catch(() => ({}));
+        const data = (await this.state.storage.get('registry')) || { places: {}, daily: {} };
+        data.places = data.places || {}; data.daily = data.daily || {};
+        const code = String(entry.code || '');
+        if (code) {
+          const day = new Date().toISOString().slice(0, 10);
+          const d = data.daily[day] = data.daily[day] || { creates: 0, tickets: 0, staff: 0, cancels: 0 };
+          const pl = data.places[code] = data.places[code] || { code, createdAt: Date.now(), tickets: 0, staff: 0, cancels: 0 };
+          if (entry.name) pl.name = String(entry.name).slice(0, 60);
+          if (entry.type) pl.type = String(entry.type).slice(0, 20);
+          pl.lastSeenAt = Date.now();
+          if (entry.event === 'create') { pl.createdAt = Date.now(); d.creates += 1; }
+          else if (entry.event === 'ticket') { pl.tickets += 1; d.tickets += 1; }
+          else if (entry.event === 'staff') { pl.staff += 1; d.staff += 1; }
+          else if (entry.event === 'cancel') { pl.cancels += 1; d.cancels += 1; }
+          const codes = Object.keys(data.places);
+          if (codes.length > 500) for (const c of codes.slice(0, codes.length - 500)) delete data.places[c];
+          await this.state.storage.put('registry', data);
+        }
+        return json({ ok: true });
+      }
+
+      if (request.method === 'GET' && path === '/registry-list') {
+        const data = (await this.state.storage.get('registry')) || { places: {}, daily: {} };
+        return json(data);
+      }
+
       if (request.method === 'POST' && path === '/init') {
         const existing = await this.load();
         if (existing) return json({ error: 'code_taken' }, 409);
@@ -324,6 +360,7 @@ export class QueueRoom {
           }
         }
         if ((p.lastIssued || 0) >= 100) return json({ error: 'queue_full' }, 409);
+        const firstTicket = (p.lastIssued || 0) === 0;
         p.lastIssued = (p.lastIssued || 0) + 1;
         if (clientKey) p.clientTickets[clientKey] = p.lastIssued;
         if (clientKey && p.subscriptions && p.subscriptions['cust:' + clientKey]) {
@@ -334,6 +371,10 @@ export class QueueRoom {
           for (const old of keys.slice(0, keys.length - 200)) delete p.clientTickets[old];
         }
         await this.save(p);
+        await recordActivity(this.env, { code: p.code, name: p.name, type: p.type, event: 'ticket' });
+        if (firstTicket && this.env.TELEGRAM_BOT_TOKEN && this.env.TELEGRAM_CHAT_ID) {
+          await sendTelegram(this.env, `🎫 أول رقم في: ${p.name} (${p.code})`);
+        }
         return json({ ticket: p.lastIssued, place: publicPlace(p) });
       }
 
@@ -432,6 +473,7 @@ export class QueueRoom {
         }
         p.requests = (Array.isArray(p.requests) ? p.requests : []).filter(r => Number(r.ticket) !== ticket);
         await this.save(p);
+        await recordActivity(this.env, { code: p.code, name: p.name, type: p.type, event: 'cancel' });
         await this.notifyPush(p, 'staffCancel', ticket);
         return json({ ok: true, ticket, cancelCount: cc.count, cooldownUntil: cc.blockedUntil || 0, place: publicPlace(p) });
       }
@@ -503,6 +545,7 @@ export class QueueRoom {
         }
         await this.save(p);
         if (action === 'next') {
+          await recordActivity(this.env, { code: p.code, name: p.name, type: p.type, event: 'staff' });
           await this.notifyPush(p, 'turn', p.current);
           await this.notifyPush(p, 'near', p.current + 1);
           await this.notifyPush(p, 'staffNext', p.current);
@@ -613,6 +656,10 @@ async function createPlace(request, env) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(place),
   }));
+  await recordActivity(env, { code, name, type, event: 'create' });
+  if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+    await sendTelegram(env, `🏥 مكان جديد: ${name}\nالكود: ${code}\nالنوع: ${type}`);
+  }
 
   return json({ ...publicPlace(place), pin: place.pin, staffToken: place.staffToken }, 201);
 }
@@ -621,9 +668,22 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === '/admin' || url.pathname === '/admin/') {
+      if (!env.ASSETS) return new Response('Not found', { status: 404 });
+      return env.ASSETS.fetch(new Request(new URL('/admin.html', url).toString(), request));
+    }
+
     if (!url.pathname.startsWith('/api/')) {
       if (env.ASSETS) return env.ASSETS.fetch(request);
       return new Response('Not found', { status: 404 });
+    }
+
+    if (url.pathname === '/api/admin/places') {
+      const token = String(request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+      if (!env.ADMIN_TOKEN || token !== env.ADMIN_TOKEN) return json({ error: 'unauthorized' }, 401);
+      const stub = env.QUEUE.get(env.QUEUE.idFromName('__registry__'));
+      const res = await stub.fetch('https://queue.internal/registry-list');
+      return new Response(res.body, { status: res.status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
     }
 
     if (url.pathname === '/api/health') {
