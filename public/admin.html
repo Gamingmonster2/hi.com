@@ -18,10 +18,12 @@
   button.ghost { background:var(--soft); color:var(--accent); }
   .error { color:var(--danger); font-size:14px; margin-top:10px; }
   .muted { color:var(--muted); font-size:13px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+  .toolbar input { flex:1 1 220px; min-width:0; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
   th, td { text-align:right; padding:9px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
   th { color:var(--muted); font-size:12px; }
-  .pill { display:inline-block; padding:2px 9px; border-radius:999px; background:var(--soft); color:var(--accent); font-size:12px; font-weight:700; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; background:var(--soft); color:var(--accent); font-size:12px; font-weight:700; text-decoration:none; }
   .scroll { overflow-x:auto; }
   .stats { display:flex; gap:10px; flex-wrap:wrap; }
   .stat { background:var(--soft); color:var(--accent); border-radius:12px; padding:10px 14px; font-weight:700; }
@@ -48,6 +50,12 @@
 
   <div class="card" id="placesCard" hidden>
     <h2 style="font-size:16px;margin:0 0 10px">الأماكن والنشاط</h2>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="بحث بالكود أو الاسم أو النوع…" aria-label="بحث">
+      <button type="button" class="ghost" id="refresh">تحديث</button>
+      <button type="button" class="ghost" id="export">تصدير CSV</button>
+      <span class="muted" id="updated"></span>
+    </div>
     <div class="scroll">
       <table>
         <thead><tr><th>الكود</th><th>الاسم</th><th>النوع</th><th>أرقام</th><th>نداءات</th><th>إلغاءات</th><th>آخر نشاط</th></tr></thead>
@@ -58,32 +66,93 @@
 
 <script>
 const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (ts) => ts ? new Date(ts).toLocaleString('ar-LY', { dateStyle: 'short', timeStyle: 'short' }) : '—';
 let current = '';
+let lastData = null;
+let timer = null;
 
-$('#login').addEventListener('submit', (e) => { e.preventDefault(); current = $('#token').value.trim(); if (current) { sessionStorage.setItem('hi_admin_token', current); load(); } });
-$('#logout').addEventListener('click', () => { sessionStorage.removeItem('hi_admin_token'); current=''; $('#token').value=''; $('#rows').innerHTML=''; $('#placesCard').hidden=true; $('#summary').hidden=true; });
+function stopAuto() { if (timer) { clearInterval(timer); timer = null; } }
+function startAuto() { stopAuto(); timer = setInterval(() => load(), 30000); }
+
+$('#login').addEventListener('submit', (e) => {
+  e.preventDefault();
+  current = $('#token').value.trim();
+  if (!current) return;
+  sessionStorage.setItem('hi_admin_token', current);
+  load();
+  startAuto();
+});
+$('#logout').addEventListener('click', () => {
+  stopAuto();
+  sessionStorage.removeItem('hi_admin_token');
+  current = '';
+  lastData = null;
+  $('#token').value = '';
+  $('#rows').innerHTML = '';
+  $('#placesCard').hidden = true;
+  $('#summary').hidden = true;
+  $('#error').textContent = '';
+});
+$('#refresh').addEventListener('click', () => load());
+$('#search').addEventListener('input', () => { if (lastData) render(lastData); });
+$('#export').addEventListener('click', () => { if (lastData) exportCsv(lastData); });
 
 async function load() {
   $('#error').textContent = '';
   if (!current) return;
-  const res = await fetch('/api/admin/places', { headers: { Authorization: 'Bearer ' + current } });
-  if (!res.ok) { $('#error').textContent = 'رمز غير صحيح أو غير مصرح.'; return; }
-  render(await res.json());
+  try {
+    const res = await fetch('/api/admin/places', { headers: { Authorization: 'Bearer ' + current } });
+    if (res.status === 401) { stopAuto(); $('#error').textContent = 'رمز غير صحيح أو غير مصرح.'; return; }
+    if (!res.ok) { $('#error').textContent = 'تعذر تحميل البيانات (' + res.status + ').'; return; }
+    lastData = await res.json();
+    render(lastData);
+    $('#updated').textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-LY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  } catch {
+    $('#error').textContent = 'لا يوجد اتصال بالإنترنت.';
+  }
+}
+
+function filteredPlaces(data) {
+  const q = ($('#search').value || '').trim().toLowerCase();
+  const places = Object.values(data.places || {}).sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
+  if (!q) return places;
+  return places.filter((p) => [p.code, p.name, p.type].some((v) => String(v || '').toLowerCase().includes(q)));
 }
 
 function render(data) {
-  const places = Object.values(data.places || {}).sort((a, b) => (b.lastSeenAt || 0) - (a.lastSeenAt || 0));
   const day = new Date().toISOString().slice(0, 10);
   const d = (data.daily || {})[day] || { creates: 0, tickets: 0, staff: 0, cancels: 0 };
-  $('#stats').innerHTML = [['أماكن جديدة', d.creates], ['أرقام صادرة', d.tickets], ['نداءات', d.staff], ['إلغاءات', d.cancels]].map(([k, v]) => `<span class="stat">${k}: ${v}</span>`).join('');
+  $('#stats').innerHTML = [['أماكن جديدة', d.creates], ['أرقام صادرة', d.tickets], ['نداءات', d.staff], ['إلغاءات', d.cancels]]
+    .map(([k, v]) => `<span class="stat">${esc(k)}: ${esc(v)}</span>`).join('');
   $('#summary').hidden = false;
-  $('#rows').innerHTML = places.map((p) => `<tr><td><span class="pill">${p.code}</span></td><td>${p.name || '—'}</td><td>${p.type || '—'}</td><td>${p.tickets || 0}</td><td>${p.staff || 0}</td><td>${p.cancels || 0}</td><td>${fmt(p.lastSeenAt)}</td></tr>`).join('') || '<tr><td colspan="7">لا يوجد نشاط بعد.</td></tr>';
+  const places = filteredPlaces(data);
+  $('#rows').innerHTML = places.map((p) =>
+    `<tr><td><a class="pill" href="/p/${encodeURIComponent(p.code)}" target="_blank" rel="noopener">${esc(p.code)}</a></td>` +
+    `<td>${esc(p.name || '—')}</td><td>${esc(p.type || '—')}</td>` +
+    `<td>${esc(p.tickets || 0)}</td><td>${esc(p.staff || 0)}</td><td>${esc(p.cancels || 0)}</td><td>${esc(fmt(p.lastSeenAt))}</td></tr>`
+  ).join('') || '<tr><td colspan="7">لا يوجد نشاط بعد.</td></tr>';
   $('#placesCard').hidden = false;
 }
 
+function exportCsv(data) {
+  const rows = [['code', 'name', 'type', 'tickets', 'staff', 'cancels', 'lastSeenAt']];
+  for (const p of filteredPlaces(data)) {
+    rows.push([p.code, p.name || '', p.type || '', p.tickets || 0, p.staff || 0, p.cancels || 0, p.lastSeenAt ? new Date(p.lastSeenAt).toISOString() : '']);
+  }
+  const csv = rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'hi-places-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
 const saved = sessionStorage.getItem('hi_admin_token');
-if (saved) { $('#token').value = saved; current = saved; load(); }
+if (saved) { $('#token').value = saved; current = saved; load(); startAuto(); }
 </script>
 </body>
 </html>
