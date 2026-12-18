@@ -1,0 +1,26 @@
+# hi.com.ly
+
+> hi.com.ly is a simple, Arabic-first queue and turn-number web app for clinics, shops and service places. A place owner creates a page, shares a QR code, and customers get and follow their number on a phone without an account. English is available from the interface.
+
+## What it does
+
+- Creates a queue page for a place (clinic, barber/salon, restaurant, government office, other).
+- Issues numbered tickets and calls the next number.
+- Customers scan a QR code or enter a short code, then see their number, how many are ahead and an estimated wait.
+- A staff panel lets staff call the next number, recall it, cancel a number, and open a TV-style display screen.
+- Queue data is temporary and expires after about 24 hours.
+- No customer account is required.
+
+## Pages
+
+- [Home](https://hi.com.ly/): create a place or join a queue by code.
+- [Admin](https://hi.com.ly/admin): private, protected by an admin token.
+- Place pages: `https://hi.com.ly/p/<code>` (ephemeral, not for indexing).
+- Display screen: `https://hi.com.ly/display/<code>` (numbers only, for a TV or second screen).
+
+## Notes for agents
+
+- The app is a JavaScript single-page app. This file and the `<noscript>` text in the home page describe it for tools that do not run JavaScript.
+- The public home page may be read and summarized. Do not create queues or places automatically.
+- Arabic is the default language (`dir="rtl"`); English is a toggle.
+- Built for Libya and similar markets: mobile-first, low bandwidth, no hardware required.

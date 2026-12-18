@@ -1,0 +1,9 @@
+# hi.com.ly
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /display/
+Disallow: /p/
+
+Sitemap: https://hi.com.ly/sitemap.xml
