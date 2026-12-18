@@ -720,3 +720,10 @@ body.display-only .main { min-height: 100vh; }
 }
 .push-note[hidden] { display: none; }
 .push-note-text { flex: 1; line-height: 1.6; }
+
+/* Phone touch targets and RTL back arrow. */
+@media (max-width: 680px) {
+  .icon-btn { min-width: 44px; min-height: 44px; }
+  .back-link, .chip-btn, .dropdown-item, .btn-sm { min-height: 44px; }
+  html[dir="rtl"] .mobile-back svg { transform: scaleX(-1); }
+}
