@@ -2376,8 +2376,7 @@
       staffAction('cancel-ack', { at: Number(btn.dataset.cancelAt) }).catch(() => {});
     });
 
-    on('#unlockBtn', 'click', unlockStaff);
-    on('#pinInput', 'keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); unlockStaff(); } });
+    on('#pinForm', 'submit', (e) => { e.preventDefault(); unlockStaff(); });
     on('#staffLockBtn', 'click', () => { if (state.staffToken) { lockStaff(); } else { const p=$('#pinInput'); if(p) p.focus(); } });
 
     on('#nextBtn', 'click', () => staffAction('next').catch(()=>{}));

@@ -541,10 +541,10 @@
 
               <div class="staff-lock" id="staffLock">
                 <p class="staff-lock-text" data-i18n="staff.lockText">أدخل رمز PIN للتحكم في الأرقام (يظهر عند إنشاء الصفحة).</p>
-                <div class="pin-row">
+                <form class="pin-row" id="pinForm">
                   <input class="text-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" maxlength="12" dir="ltr">
-                  <button class="btn btn-dark" id="unlockBtn" type="button" data-i18n="staff.unlock">فتح</button>
-                </div>
+                  <button class="btn btn-dark" id="unlockBtn" type="submit" data-i18n="staff.unlock">فتح</button>
+                </form>
                 <p class="field-error" id="pinError" role="status" aria-live="polite"></p>
               </div>
 
