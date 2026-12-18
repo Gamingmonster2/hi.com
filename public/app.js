@@ -204,6 +204,8 @@
       'push.note': 'فعّل الإشعارات ليصلك دورك حتى والهاتف مقفل.',
       'push.noteStaff': 'فعّل الإشعارات لتصلك الإلغاءات والطلبات حتى لو قفلت الشاشة.',
       'push.enable': 'تفعيل',
+      'push.enabled': 'الإشعارات مفعّلة على هذا الجهاز.',
+      'push.test': 'اختبار',
       'msg.notifyBlocked': 'اسمح بالإشعارات من المتصفح لتفعيل التنبيه.',
       'msg.notifyUnsupported': 'المتصفح لا يدعم الإشعارات. اترك الصفحة مفتوحة وسننبّهك داخلها.',
       'msg.staffUnlocked': 'تم فتح لوحة التحكم.',
@@ -488,6 +490,8 @@
       'push.note': 'Enable notifications to get your turn even when the phone is locked.',
       'push.noteStaff': 'Enable notifications for cancellations and requests even when the screen is locked.',
       'push.enable': 'Enable',
+      'push.enabled': 'Notifications are on for this device.',
+      'push.test': 'Test',
       'msg.notifyBlocked': 'Allow browser notifications to enable alerts.',
       'msg.notifyUnsupported': 'This browser does not support notifications. Keep the page open and we will alert you inside it.',
       'msg.staffUnlocked': 'Control panel unlocked.',
@@ -1406,14 +1410,16 @@
     const note = $('#pushNote');
     const noteText = $('#pushNoteText');
     const pushBtn = $('#pushEnableBtn');
+    const testBtn = $('#pushTestBtn');
     const supported = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
-    if (note) note.hidden = !(supported && perm !== 'granted');
+    if (note) note.hidden = !(supported && perm !== 'denied');
     if (noteText) {
-      const key = state.staffToken ? 'push.noteStaff' : 'push.note';
+      const key = perm === 'granted' ? 'push.enabled' : (state.staffToken ? 'push.noteStaff' : 'push.note');
       noteText.dataset.i18n = key;
       noteText.textContent = t(key);
     }
-    if (pushBtn) pushBtn.disabled = perm === 'denied';
+    if (pushBtn) { pushBtn.hidden = perm === 'granted'; pushBtn.disabled = perm === 'denied'; }
+    if (testBtn) testBtn.hidden = !(supported && perm === 'granted');
   }
 
   async function enableNotifications() {
@@ -2282,6 +2288,25 @@
     on('#takeNumberBtn', 'click', () => state.staffToken ? issueNumberForCustomer() : takeNumber(false));
     on('#enableNotifyBtn', 'click', enableNotifications);
     on('#pushEnableBtn', 'click', enableNotifications);
+    on('#pushTestBtn', 'click', async () => {
+      const btn = $('#pushTestBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const sub = await subscribePush();
+        if (!sub) { toast(t('msg.notifyUnsupported')); return; }
+        const data = await api(`/api/places/${encodeURIComponent(state.place.code)}/push-test`, {
+          method: 'POST',
+          body: JSON.stringify({ clientKey: clientKey(state.place.code), staffToken: state.staffToken || undefined, endpoint: sub.endpoint }),
+        });
+        const status = data.status || 0;
+        const msg = data.ok ? `الإشعارات: قبلها الخادم (${status})` : `الإشعارات: رفض (${status || data.reason || '?'})`;
+        toast(msg);
+      } catch {
+        toast('الإشعارات: فشل الاختبار');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
     on('#newNumberBtn', 'click', () => takeNumber(true));
     on('#reportMissedBtn', 'click', reportMissedTurn);
     on('#cancelTicketBtn', 'click', cancelMyTicket);

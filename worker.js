@@ -128,6 +128,8 @@ async function hkdfBits(salt, ikm, info, length) {
 
 // WebCrypto may return ECDSA as DER; VAPID needs raw r||s (64 bytes).
 function ecdsaToRaw(sig) {
+  // Workers' WebCrypto already returns raw r||s; never re-parse it as DER.
+  if (sig.length === 64) return sig;
   if (sig[0] !== 0x30) return sig;
   let i = 2;
   const rLen = sig[i + 1]; const r = sig.slice(i + 2, i + 2 + rLen); i += 2 + rLen;
@@ -179,10 +181,10 @@ async function encryptPush(subscription, payloadText) {
 }
 
 async function sendPush(env, subscription, payload) {
-  if (!subscription || !subscription.endpoint || !subscription.keys) return false;
+  if (!subscription || !subscription.endpoint || !subscription.keys) return { ok: false, status: 0, reason: 'no_subscription' };
   try {
     const auth = await vapidHeader(env, subscription.endpoint);
-    if (!auth) return false;
+    if (!auth) return { ok: false, status: 0, reason: 'no_vapid' };
     const body = await encryptPush(subscription, JSON.stringify(payload));
     const res = await fetch(subscription.endpoint, {
       method: 'POST',
@@ -195,9 +197,9 @@ async function sendPush(env, subscription, payload) {
       },
       body,
     });
-    return res.status === 201 || res.status === 200 || res.status === 202;
-  } catch {
-    return false;
+    return { ok: res.status === 201 || res.status === 200 || res.status === 202, status: res.status };
+  } catch (e) {
+    return { ok: false, status: 0, reason: String((e && e.message) || 'error').slice(0, 60) };
   }
 }
 
@@ -294,7 +296,13 @@ export class QueueRoom {
       else if (kind === 'staffCancel') { title = en ? 'Customer cancelled' : 'إلغاء زبون'; body = en ? `Number ${n} was cancelled.` : `تم إلغاء الرقم ${n}.`; }
       else { title = en ? 'Customer request' : 'طلب زبون'; body = en ? `Number ${n} missed the turn and asks to enter.` : `الرقم ${n} فاته الدور ويطلب الدخول.`; }
       jobs.push(sendPush(this.env, entry.subscription, { title, body, tag: `hi-${p.code}-${kind}-${n}`, url: `/p/${p.code}`, urgency: 'high' })
-        .then(ok => { if (!ok) delete subs[id]; }));
+        .then(r => {
+          entry.lastPush = { at: Date.now(), status: r.status, ok: r.ok };
+          // Only a gone subscription is removed. Transient failures (429, 5xx,
+          // network) used to delete the device silently, so all later pushes
+          // had nowhere to go.
+          if (r.status === 404 || r.status === 410) delete subs[id];
+        }));
     }
     if (jobs.length) await Promise.allSettled(jobs);
   }
@@ -439,6 +447,36 @@ export class QueueRoom {
         if (ids.length > 300) for (const old of ids.slice(0, ids.length - 300)) delete p.subscriptions[old];
         await this.save(p);
         return json({ ok: true });
+      }
+
+      // Send one test push to this device and return the push service status,
+      // so a phone can tell us whether the problem is here or on the device.
+      if (request.method === 'POST' && path === '/push-test') {
+        const p = await this.load();
+        if (!p) return json({ error: 'not_found' }, 404);
+        const body = await readBody(request).catch(() => ({}));
+        const clientKey = String(body.clientKey || '').slice(0, 80);
+        const endpoint = String(body.endpoint || '');
+        const staffToken = String(body.staffToken || '');
+        const subs = p.subscriptions || {};
+        let id = '';
+        if (clientKey && subs['cust:' + clientKey]) id = 'cust:' + clientKey;
+        else if (staffToken && staffToken === p.staffToken) {
+          id = Object.keys(subs).find(k => k.startsWith('staff:') && (!endpoint || k === 'staff:' + endpoint.slice(-32))) || '';
+        }
+        const entry = subs[id];
+        if (!entry || !entry.subscription) return json({ error: 'not_subscribed' }, 404);
+        const result = await sendPush(this.env, entry.subscription, {
+          title: 'اختبار الإشعارات',
+          body: 'إن وصلتك هذه الرسالة فالإشعارات تعمل على هذا الجهاز.',
+          tag: `hi-${p.code}-test-${Date.now()}`,
+          url: `/p/${p.code}`,
+          urgency: 'high',
+        });
+        entry.lastPush = { at: Date.now(), status: result.status, ok: result.ok };
+        if (result.status === 404 || result.status === 410) delete subs[id];
+        await this.save(p);
+        return json({ ok: result.ok, status: result.status, reason: result.reason || null });
       }
 
       if (request.method === 'POST' && path === '/request') {
