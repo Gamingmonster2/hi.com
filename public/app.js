@@ -169,6 +169,21 @@
       'video.owner': 'لصاحب المكان',
       'video.customer': 'للزبون',
       'video.staff': 'للموظف',
+      'firstRun.kicker': 'ابدأ من هنا',
+      'firstRun.title': 'صفحتك جاهزة. هذه الخطوات الأربع.',
+      'firstRun.close': 'إغلاق',
+      'firstRun.1.title': 'اعرض الرابط أو رمز QR عند المدخل',
+      'firstRun.1.text': 'الزبون يمسحه فيأخذ رقمه بدون ما يسأل أحداً.',
+      'firstRun.copyLink': 'نسخ الرابط',
+      'firstRun.showQr': 'عرض QR',
+      'firstRun.2.title': 'افتح لوحة الموظف على جهاز الاستقبال',
+      'firstRun.2.text': 'نادِ الرقم التالي، أعِد النداء، أو صفّر الطابور.',
+      'firstRun.staff': 'لوحة الموظف',
+      'firstRun.3.title': 'اعرض الأرقام على شاشة',
+      'firstRun.3.text': 'افتح رابط الشاشة على تلفاز أو كمبيوتر في الصالة.',
+      'firstRun.display': 'فتح شاشة العرض',
+      'firstRun.4.title': 'فعّل الإشعارات على هاتف الزبون',
+      'firstRun.4.text': 'حتى يصله دوره ولو كان الهاتف مقفلاً.',
       'footer.tag': 'نظام دور بسيط وواضح.',
       'footer.qr': 'مولّد QR',
       'footer.clear': 'مسح البيانات المحلية',
@@ -455,6 +470,21 @@
       'video.owner': 'For the owner',
       'video.customer': 'For the customer',
       'video.staff': 'For the staff',
+      'firstRun.kicker': 'Start here',
+      'firstRun.title': 'Your page is ready. These four steps.',
+      'firstRun.close': 'Close',
+      'firstRun.1.title': 'Show the link or QR code at the entrance',
+      'firstRun.1.text': 'Customers scan it and get a number without asking anyone.',
+      'firstRun.copyLink': 'Copy link',
+      'firstRun.showQr': 'Show QR',
+      'firstRun.2.title': 'Open the staff panel at the desk',
+      'firstRun.2.text': 'Call the next number, recall, or reset the queue.',
+      'firstRun.staff': 'Staff panel',
+      'firstRun.3.title': 'Show the numbers on a screen',
+      'firstRun.3.text': 'Open the display link on a TV or computer in the waiting area.',
+      'firstRun.display': 'Open display',
+      'firstRun.4.title': 'Turn on notifications on the customer phone',
+      'firstRun.4.text': 'So their turn arrives even when the phone is locked.',
       'footer.tag': 'A simple, clear queue system.',
       'footer.qr': 'QR generator',
       'footer.clear': 'Clear local data',
@@ -1110,6 +1140,21 @@
       updateStaffLink();
       renderStaffIssued();
     }
+    renderFirstRunGuide();
+  }
+
+  function firstRunKey(code) { return `hi_guide_done_${code}`; }
+
+  // First-run checklist for the owner: shown once per place, dismissible.
+  function renderFirstRunGuide() {
+    const box = $('#firstRunGuide');
+    if (!box) return;
+    const p = state.place;
+    const saved = p ? (loadLocalPlace(p.code) || {}) : {};
+    const owner = Boolean(state.staffToken || saved.owner);
+    const done = p ? Boolean(localStorage.getItem(firstRunKey(p.code))) : true;
+    const onPlace = Boolean(state.route && state.route.name === 'place') && !document.body.classList.contains('display-only');
+    box.hidden = !(p && owner && !done && onPlace);
   }
 
   // Anonymous visitors (customers) get a clean page: no staff, share or tools panels.
@@ -2360,6 +2405,11 @@
 
     // copy/share
     on('#copyPlaceLinkBtn', 'click', async () => { if (!state.place) return; await copyText(placeUrl(state.place.code)); toast(t('msg.copied')); });
+    on('#firstRunClose', 'click', () => { if (state.place) localStorage.setItem(firstRunKey(state.place.code), '1'); renderFirstRunGuide(); });
+    on('#firstRunCopyLink', 'click', async () => { if (!state.place) return; await copyText(placeUrl(state.place.code)); toast(t('msg.copied')); });
+    on('#firstRunShowQr', 'click', () => { const el = $('#qrFrame'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    on('#firstRunStaff', 'click', () => { const el = $(state.staffToken ? '#staffControls' : '#staffLockBtn'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    on('#firstRunDisplay', 'click', () => { if (!state.place) return; window.open(displayUrl(state.place.code), '_blank', 'noopener'); });
     on('#copyDisplayLinkBtn', 'click', async () => { if (!state.place) return; await copyText(displayUrl(state.place.code)); toast(t('msg.copied')); });
     on('#copyLinkBtn2', 'click', async () => { if (!state.place) return; await copyText(placeUrl(state.place.code)); toast(t('msg.copied')); });
     on('#copyStaffLinkBtn', 'click', async () => { if (!state.place || !state.staffToken) { toast(t('err.pin')); return; } await copyText(staffLinkForPlace(state.place)); toast(t('msg.copied')); });

@@ -721,6 +721,24 @@ body.display-only .main { min-height: 100vh; }
 .push-note[hidden] { display: none; }
 .push-note-text { flex: 1; line-height: 1.6; }
 
+/* First-run guide (owner only) */
+.first-run { margin-bottom: 18px; border: 1px solid var(--accent); background: var(--accent-pale); border-radius: var(--radius); padding: 18px; }
+.first-run-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.first-run-head .panel-title { margin: 4px 0 0; }
+.first-run-close { flex: 0 0 auto; border: 0; background: transparent; color: var(--ink-muted); font-size: 24px; line-height: 1; padding: 4px 10px; border-radius: 10px; }
+.first-run-close:hover { background: var(--accent-soft); color: var(--accent); }
+.first-run-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.first-run-steps li { display: flex; gap: 12px; align-items: flex-start; }
+.first-run-num { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.first-run-body { min-width: 0; }
+.first-run-body strong { display: block; margin-bottom: 3px; }
+.first-run-body p { margin: 0; color: var(--ink-muted); font-size: 14px; line-height: 1.7; }
+.first-run-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+@media (max-width: 680px) {
+  .first-run { padding: 16px; }
+  .first-run-actions .btn { flex: 1 1 auto; }
+}
+
 /* Phone touch targets and RTL back arrow. */
 @media (max-width: 680px) {
   .icon-btn { min-width: 44px; min-height: 44px; }
