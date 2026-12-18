@@ -43,7 +43,7 @@ html[data-theme="dark"] {
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 body {
   margin: 0;
   font-family: "IBM Plex Sans Arabic", "DM Sans", system-ui, -apple-system, sans-serif;
@@ -594,7 +594,10 @@ html[data-theme="dark"][data-place-type="government"] { --accent:#7fb0cf; --acce
 .feedback-form { display: flex; flex-direction: column; gap: 8px; }
 .feedback-row { display: flex; flex-direction: column; gap: 6px; }
 .feedback-message { resize: vertical; min-height: 110px; }
-.feedback-honeypot { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+/* Visually hidden without moving the box off-canvas: left:-9999px used to
+   create a ~10,000px scrollable area in RTL and pushed the whole app off
+   screen on phones. */
+.feedback-honeypot { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
 
 /* Standalone TV / lobby display: numbers only, no navigation or controls. */
 body.display-only .rail,
