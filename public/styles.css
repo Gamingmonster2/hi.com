@@ -337,6 +337,14 @@ html[dir="ltr"] .type-select { background-position: right 14px center; }
 .feature-item h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
 .feature-item p { margin: 0; font-size: 14px; line-height: 1.75; color: var(--ink-muted); }
 
+/* FAQ */
+.panel-faq { margin-top: 20px; }
+.faq-list { margin-top: 14px; display: grid; gap: 14px; }
+@media (min-width: 900px) { .faq-list { grid-template-columns: 1fr 1fr; } }
+.faq-item { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+.faq-item h3 { margin: 0 0 6px; font-size: 16px; font-weight: 700; }
+.faq-item p { margin: 0; font-size: 14px; line-height: 1.75; color: var(--ink-muted); }
+
 /* Place view */
 .place-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
 .back-link { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: var(--ink-muted); padding: 8px 0; font-size: 14px; font-weight: 600; }

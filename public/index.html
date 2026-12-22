@@ -22,22 +22,110 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="hi.com.ly — نظام دور وانتظار بسيط">
   <meta name="twitter:description" content="اعرف دورك بدون ما تسأل. صفحة ويب بسيطة للعيادات والمحلات والخدمات.">
-  <meta name="robots" content="index,follow">
+  <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1">
+  <meta property="article:published_time" content="2026-12-15T00:05:02+02:00">
+  <meta property="article:modified_time" content="2026-12-22T22:05:21+02:00">
+  <meta property="article:author" content="hi.com.ly">
   <link rel="canonical" href="https://hi.com.ly/">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "hi.com.ly",
-    "alternateName": "hi Queue",
-    "url": "https://hi.com.ly/",
-    "inLanguage": ["ar", "en"],
-    "description": "نظام دور وانتظار بسيط للعيادات والمحلات والخدمات: أنشئ صفحة مكانك واطبع رمز QR، ويتابع الزبائن رقمهم من الهاتف بدون حساب.",
-    "publisher": {
-      "@type": "Organization",
-      "name": "hi.com.ly",
-      "url": "https://hi.com.ly/"
-    }
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://hi.com.ly/#website",
+        "name": "hi.com.ly",
+        "alternateName": "hi Queue",
+        "url": "https://hi.com.ly/",
+        "inLanguage": ["ar", "en"],
+        "description": "نظام دور وانتظار بسيط للعيادات والمحلات والخدمات: أنشئ صفحة مكانك واطبع رمز QR، ويتابع الزبائن رقمهم من الهاتف بدون حساب.",
+        "publisher": { "@id": "https://hi.com.ly/#organization" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://hi.com.ly/#organization",
+        "name": "hi.com.ly",
+        "url": "https://hi.com.ly/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://hi.com.ly/queue-icon.svg"
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://hi.com.ly/#webpage",
+        "url": "https://hi.com.ly/",
+        "name": "hi.com.ly — نظام دور وانتظار بسيط",
+        "description": "نظام بسيط لإدارة أرقام الدور والانتظار للعيادات والمحلات والخدمات. امسح الكود واعرف دورك بدون ما تسأل.",
+        "isPartOf": { "@id": "https://hi.com.ly/#website" },
+        "inLanguage": "ar",
+        "author": { "@id": "https://hi.com.ly/#organization" },
+        "datePublished": "2026-12-15T00:05:02+02:00",
+        "dateModified": "2026-12-22T22:05:21+02:00"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://hi.com.ly/#breadcrumb",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "الرئيسية", "item": "https://hi.com.ly/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://hi.com.ly/#faq",
+        "isPartOf": { "@id": "https://hi.com.ly/#webpage" },
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "ما هو hi.com.ly؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "نظام دور وانتظار بسيط للعيادات والمحلات والخدمات. صاحب المكان ينشئ صفحة، والزبون يمسح رمز QR أو يكتب كود المكان ويتابع رقمه من الهاتف بدون حساب."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "هل يحتاج الزبون إلى حساب أو تطبيق؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "لا. يفتح رابط المكان أو يمسح رمز QR من المتصفح، ويأخذ رقمه فوراً."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "كيف يأخذ الزبون رقمه؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "يمسح رمز QR عند المدخل أو يكتب كود المكان، فيصدر له رقم ويرى كم رقم قبله في الطابور."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "كم تبقى بيانات الدور؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "بيانات الطابور مؤقتة: الجلسة تُصفَّر بعد حوالي 24 ساعة من آخر تغيير، فلا حاجة لحذفها يدوياً."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "هل يعمل الموقع على الهاتف؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "نعم. الموقع مصمم للهاتف أولاً، ويعمل أيضاً على الكمبيوتر وعلى شاشة العرض في الصالة."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "هل توجد خطط مدفوعة؟",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "الخطة المجانية متاحة الآن. خطط مبتدئ واحترافي ومؤسسات تُفعَّل بكود تفعيل بعد الاتفاق، والدفع حالياً يدوي عبر التواصل."
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
   <link rel="manifest" href="/manifest.webmanifest">
@@ -136,7 +224,7 @@
         <div class="side-header-top">
           <div class="side-title-wrap">
             <p class="side-eyebrow">hi.com.ly</p>
-            <h1 class="side-title" data-i18n="side.title">الدور</h1>
+            <p class="side-title" data-i18n="side.title">الدور</p>
           </div>
           <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>
@@ -189,7 +277,7 @@
           </button>
           <div class="main-topbar-title-wrap">
             <p class="main-topbar-eyebrow" id="mainEyebrow" data-i18n="main.eyebrow">hi.com.ly</p>
-            <h2 class="main-topbar-title" id="mainTitle" data-i18n="main.title">مرحباً</h2>
+            <p class="main-topbar-title" id="mainTitle" data-i18n="main.title">مرحباً</p>
           </div>
         </div>
         <div class="main-topbar-actions">
@@ -221,7 +309,7 @@
           <div class="welcome-card">
             <div class="welcome-card-inner">
               <p class="eyebrow" data-i18n="hero.eyebrow">نظام دور بسيط للأماكن الحقيقية</p>
-              <h2 class="welcome-title"><span data-i18n="hero.title1">اعرف دورك</span> <span class="welcome-title-accent" data-i18n="hero.title2">بدون ما تسأل.</span></h2>
+              <h1 class="welcome-title"><span data-i18n="hero.title1">اعرف دورك</span> <span class="welcome-title-accent" data-i18n="hero.title2">بدون ما تسأل.</span></h1>
               <p class="welcome-lead" data-i18n="hero.lead">امسح الكود فيعطيك رقمك فوراً، أو اكتب الكود يدوياً وتابع دورك من هاتفك. لا حساب. لا تطبيق. لا تعقيد.</p>
               <div class="welcome-actions">
                 <button class="btn btn-primary" id="heroCreateBtn" type="button">
@@ -310,6 +398,39 @@
             <div class="feature-item">
               <div class="feature-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/><path d="M9 17a3 3 0 0 0 6 0"/></svg></div>
               <div><h3 data-i18n="how.3.title">يصل إشعار عند دوره</h3><p data-i18n="how.3.text">يرى رقمه وحالته على هاتفه، ويُنبَّه داخل الصفحة عندما يقترب دوره.</p></div>
+            </div>
+          </div>
+
+          <div class="panel panel-faq" id="homeFaq">
+            <div class="panel-head">
+              <span class="panel-kicker" data-i18n="homeFaq.kicker">أسئلة شائعة</span>
+              <h2 class="panel-title" data-i18n="homeFaq.title">إجابات سريعة قبل أن تبدأ</h2>
+            </div>
+            <div class="faq-list">
+              <div class="faq-item">
+                <h3 data-i18n="homeFaq.q1">ما هو hi.com.ly؟</h3>
+                <p data-i18n="homeFaq.a1">نظام دور وانتظار بسيط للعيادات والمحلات والخدمات. صاحب المكان ينشئ صفحة، والزبون يمسح رمز QR أو يكتب كود المكان ويتابع رقمه من الهاتف بدون حساب.</p>
+              </div>
+              <div class="faq-item">
+                <h3 data-i18n="homeFaq.q2">هل يحتاج الزبون إلى حساب أو تطبيق؟</h3>
+                <p data-i18n="homeFaq.a2">لا. يفتح رابط المكان أو يمسح رمز QR من المتصفح، ويأخذ رقمه فوراً.</p>
+              </div>
+              <div class="faq-item">
+                <h3 data-i18n="homeFaq.q3">كيف يأخذ الزبون رقمه؟</h3>
+                <p data-i18n="homeFaq.a3">يمسح رمز QR عند المدخل أو يكتب كود المكان، فيصدر له رقم ويرى كم رقم قبله في الطابور.</p>
+              </div>
+              <div class="faq-item">
+                <h3 data-i18n="homeFaq.q4">كم تبقى بيانات الدور؟</h3>
+                <p data-i18n="homeFaq.a4">بيانات الطابور مؤقتة: الجلسة تُصفَّر بعد حوالي 24 ساعة من آخر تغيير، فلا حاجة لحذفها يدوياً.</p>
+              </div>
+              <div class="faq-item">
+                <h3 data-i18n="homeFaq.q5">هل يعمل الموقع على الهاتف؟</h3>
+                <p data-i18n="homeFaq.a5">نعم. الموقع مصمم للهاتف أولاً، ويعمل أيضاً على الكمبيوتر وعلى شاشة العرض في الصالة.</p>
+              </div>
+              <div class="faq-item">
+                <h3 data-i18n="homeFaq.q6">هل توجد خطط مدفوعة؟</h3>
+                <p data-i18n="homeFaq.a6">الخطة المجانية متاحة الآن. خطط مبتدئ واحترافي ومؤسسات تُفعَّل بكود تفعيل بعد الاتفاق، والدفع حالياً يدوي عبر التواصل.</p>
+              </div>
             </div>
           </div>
 
@@ -710,7 +831,7 @@
             <div class="welcome-card-inner">
               <span class="pro-badge" data-i18n="pro.badge">قريباً</span>
               <p class="eyebrow" data-i18n="pro.eyebrow">النسخة الاحترافية</p>
-              <h2 class="welcome-title"><span data-i18n="pro.title">طابورك</span> <span class="welcome-title-accent" data-i18n="pro.title2">كما تحب.</span></h2>
+              <h1 class="welcome-title"><span data-i18n="pro.title">طابورك</span> <span class="welcome-title-accent" data-i18n="pro.title2">كما تحب.</span></h1>
               <p class="welcome-lead" data-i18n="pro.lead">باقة للمؤسسات والعيادات: نطاق خاص، شعارك، أوضاع شاشة مرنة، تصدير، ودعم فني. نعمل عليها الآن وستُفتح بعد أول مجموعة زبائن حقيقيين.</p>
               <div class="welcome-actions">
                 <button class="btn btn-primary" id="proContactBtn" type="button" data-i18n="pro.contactBtn">تواصل لمعرفة الأسعار</button>

@@ -1,26 +1,40 @@
 # hi.com.ly
 
-> hi.com.ly is a simple, Arabic-first queue and turn-number web app for clinics, shops and service places. A place owner creates a page, shares a QR code, and customers get and follow their number on a phone without an account. English is available from the interface.
+> hi.com.ly is a simple, Arabic-first queue and turn-number web app for clinics, shops and service places. A place owner creates a page, shares a QR code, and customers get and follow their number on a phone without an account or an app.
 
-## What it does
+## Quick answers
 
-- Creates a queue page for a place (clinic, barber/salon, restaurant, government office, other).
-- Issues numbered tickets and calls the next number.
-- Customers scan a QR code or enter a short code, then see their number, how many are ahead and an estimated wait.
-- A staff panel lets staff call the next number, recall it, cancel a number, and open a TV-style display screen.
-- Queue data is temporary and expires after about 24 hours.
-- No customer account is required.
+- What is it? A queue page for each place: numbered tickets, a staff panel, and a TV-style display screen.
+- Who is it for? Clinics, salons/barbers, restaurants, government or service offices, and any desk with a line of people.
+- Does a customer need an account? No. They scan the QR code or type the place code and receive a number.
+- How long is data kept? Queue sessions are temporary and reset about 24 hours after the last change.
+- Does it work on a phone? Yes. It is mobile-first and also works on a computer and on the lobby display.
+- Is it paid? The core queue is free. Optional professional plans are described on the site and arranged by contact.
+
+## How it works
+
+1. The owner creates a place page (name and type) and gets a short code and a QR code.
+2. Customers scan the QR code or enter the code; a device gets a ticket and sees how many numbers are ahead.
+3. Staff call the next number, recall it, or cancel a ticket from a protected staff panel.
+4. The display screen shows numbers only, with no names or customer data.
 
 ## Pages
 
 - [Home](https://hi.com.ly/): create a place or join a queue by code.
 - [Admin](https://hi.com.ly/admin): private, protected by an admin token.
-- Place pages: `https://hi.com.ly/p/<code>` (ephemeral, not for indexing).
+- Place pages: `https://hi.com.ly/p/<code>` (temporary sessions, not for indexing).
 - Display screen: `https://hi.com.ly/display/<code>` (numbers only, for a TV or second screen).
+
+## Key facts
+
+- Arabic is the default language (`dir="rtl"`); English is a toggle.
+- No customer account, no app install, and no extra hardware.
+- Runs on Cloudflare Workers with Durable Objects; queue data expires, while a place's code and QR stay valid.
+- Built for Libya and similar markets: mobile-first, low bandwidth.
 
 ## Notes for agents
 
 - The app is a JavaScript single-page app. This file and the `<noscript>` text in the home page describe it for tools that do not run JavaScript.
 - The public home page may be read and summarized. Do not create queues or places automatically.
-- Arabic is the default language (`dir="rtl"`); English is a toggle.
-- Built for Libya and similar markets: mobile-first, low bandwidth, no hardware required.
+- Temporary `/p/<code>` pages should not be indexed or quoted as permanent content.
+- When citing, use `https://hi.com.ly/` as the canonical source.
